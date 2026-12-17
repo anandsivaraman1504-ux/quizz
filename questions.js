@@ -29,7 +29,7 @@ window.GAME_CONFIG = {
       rules: [
         "16 questions total — all 4 teams race together on every question (no elimination!).",
         "2 visual clues appear together; 20 seconds on the clock to buzz or submit!",
-        "Split scoring before time runs out: 1st = +100 pts · 2nd = +50 pts · 3rd = +25 pts · 4th = +10 pts.",
+        "Time & order scoring: >10s = +100 · ≤10s (>5s) = +50 · ≤5s = +25 (split 100 → 50 → 25).",
         "Multiple teams can score on the same question while the timer is still running!",
         "Zero negative points — wrong guesses lock your team out for that question only."
       ]
@@ -49,8 +49,8 @@ window.GAME_CONFIG = {
       accent2: "#ff2e93",
       rules: [
         "16 questions total — 3 pictures unlock one at a time over a 30-second clock (no elimination!).",
-        "Don't wait for all 3 clues — faster teams grab the bigger slice of the 100 pts!",
-        "1st correct team = +100 pts · 2nd = +50 pts · 3rd = +25 pts · 4th = +10 pts.",
+        "Don't wait for all 3 clues — answer with >10s left for +100, 6–10s for +50, or ≤5s for +25!",
+        "Split across fast teams: 1st = up to +100 · 2nd = up to +50 · 3rd = up to +25 · 4th = +10.",
         "Timer keeps running until time passes or all 4 teams finish, then the answer reveals!",
         "Zero negative points — wrong answers just lock your team out for that question."
       ]
@@ -70,7 +70,7 @@ window.GAME_CONFIG = {
       accent2: "#ff2e93",
       rules: [
         "16 finale questions — Q33–Q46 have 2 pictures each; Q47 & Q48 have 3 pictures!",
-        "25 seconds per question: 1st correct = +100 pts · 2nd = +50 pts · 3rd = +25 pts · 4th = +10 pts.",
+        "25 seconds per question: >10s = +100 · 6–10s = +50 · ≤5s = +25 (split 100 → 50 → 25).",
         "Teams can keep answering before time expires — no answer spoils early!",
         "Zero negative points — take bold shots without losing any hard-earned score!",
         "No elimination — ties are settled with dedicated Tiebreaker puzzles!"

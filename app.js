@@ -23,6 +23,7 @@
   let serverOnline = false;
   let stageES = null;
   let mobileInfo = { pin: "", shortUrl: "", joinUrl: "", qrSvg: "" };
+  let pinCustomized = false;
   let mobilePlayers = [];
   let mobileQueue = [];
 
@@ -82,19 +83,28 @@
   };
   const getTeam = (id) => state.teams.find((t) => t.id === id);
 
+  function getTimeCapPts(sec = state.timerLeft) {
+    if (sec > 10) return 100;
+    if (sec > 5) return 50;
+    return 25;
+  }
+
   function getCurrentStakes() {
     const q = getQ();
     if (q.isExample) {
       return { label: "💡 PRACTICE DEMO · 0 PTS", pts: 0, wrong: 0, mega: false };
     }
     if (q.isTiebreaker) {
-      return { label: "⚡ TIEBREAKER · +100 PTS", pts: 100, wrong: 0, mega: true };
+      const tPts = getTimeCapPts();
+      return { label: `⚡ TIEBREAKER · +${tPts} PTS`, pts: tPts, wrong: 0, mega: true };
     }
     const tiers = CFG.tierPoints || [100, 50, 25, 10];
     const solvedCnt = (state.solvedTeams || []).length;
-    const pts = tiers[Math.min(solvedCnt, tiers.length - 1)];
+    const rankCap = tiers[Math.min(solvedCnt, tiers.length - 1)];
+    const timeCap = getTimeCapPts();
+    const pts = Math.min(rankCap, timeCap);
     return {
-      label: `1ST 100 · 2ND 50 · 3RD 25 (NEXT: +${pts})`,
+      label: `>10s: 100 · ≤10s: 50 · ≤5s: 25 (NOW: +${pts})`,
       pts,
       wrong: 0,
       mega: !!q.doubleVoltage
@@ -252,8 +262,7 @@
     renderStage(true);
     showScreen("play");
     SFX.flip();
-    syncHost();
-    syncMobileStage();
+    startTimer();
   }
 
   function loadTiebreaker(tbIdx = 0) {
@@ -279,8 +288,7 @@
     renderStage(true);
     showScreen("play");
     SFX.megaVolt();
-    syncHost();
-    syncMobileStage();
+    startTimer();
   }
 
   function loadQuestion(idx, { playAudio = true } = {}) {
@@ -316,7 +324,7 @@
       else SFX.flip();
     }
     saveState();
-    syncHost();
+    startTimer();
   }
 
   function renderStage(rebuildCards = false) {
@@ -562,6 +570,16 @@
     const txt = state.timerRunning ? "⏸ Pause" : "▶ Start";
     $("btn-timer-toggle").textContent = txt;
     $("dock-timer").innerHTML = `${state.timerRunning ? "⏸ Pause" : "▶ Timer"} <span class="kbd">Space</span>`;
+
+    // Keep live time-band stakes badge synced every second
+    const sp = $("hdr-stakes-pill");
+    if (sp) {
+      const stakes = getCurrentStakes();
+      sp.textContent = stakes.label;
+      if (!state.buzzedTeamId && (state.solvedTeams || []).length > 0) {
+        $("hdr-turn-text").textContent = `${state.solvedTeams.length} SOLVED · NEXT: +${stakes.pts} PTS`;
+      }
+    }
   }
 
   function startTimer() {
@@ -687,9 +705,8 @@
     if ((state.solvedTeams || []).some((x) => x.teamId === tid)) return;
     if (state.lockedTeams.includes(tid)) return;
 
-    const tiers = CFG.tierPoints || [100, 50, 25, 10];
     const rank = state.solvedTeams.length + 1;
-    const pts = tiers[Math.min(rank - 1, tiers.length - 1)];
+    const pts = getCurrentStakes().pts;
     const by = state.buzzedBy || "";
     state.solvedTeams.push({ teamId: tid, rank, pts, by });
 
@@ -1384,20 +1401,24 @@
     $("cta-player-count").textContent = mobilePlayers.length;
     $("lobby-total-players").textContent = mobilePlayers.length;
 
+    const customQrHtml = `<img src="assets/custom_join_qr.png" alt="Scan to Join" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:8px;" />`;
+    const pinEl = $("lobby-pin");
     if (serverOnline) {
       $("btn-open-lobby-cta").style.display = "inline-flex";
       $("lobby-offline-note").style.display = "none";
       $("lobby-short-url").textContent = mobileInfo.shortUrl || (location.origin + "/join");
-      $("lobby-pin").textContent = mobileInfo.pin
-        ? mobileInfo.pin.slice(0, 3) + " " + mobileInfo.pin.slice(3)
-        : "------";
-      $("lobby-qr-wrap").innerHTML = mobileInfo.qrSvg || "";
+      if (document.activeElement !== pinEl) {
+        pinEl.value = mobileInfo.pin || "";
+      }
+      pinEl.disabled = false;
+      $("lobby-qr-wrap").innerHTML = (pinCustomized && mobileInfo.qrSvg) ? mobileInfo.qrSvg : customQrHtml;
     } else {
       $("btn-open-lobby-cta").style.display = "none";
       $("lobby-offline-note").style.display = "block";
       $("lobby-short-url").textContent = "Server not running";
-      $("lobby-pin").textContent = "OFFLINE";
-      $("lobby-qr-wrap").innerHTML = "<span style='color:#0b132b;font-weight:900;font-size:0.9rem;'>Run START_KAHOOT_SERVER.bat</span>";
+      pinEl.value = "OFFLINE";
+      pinEl.disabled = true;
+      $("lobby-qr-wrap").innerHTML = customQrHtml;
     }
 
     const grid = $("lobby-teams-grid");
@@ -1552,6 +1573,45 @@
     saveState();
     openRoundIntro(1);
   });
+  let pinSaveTimer = null;
+  async function commitCustomPin(rawVal) {
+    if (!serverOnline) return;
+    const clean = String(rawVal || "").replace(/\D/g, "").slice(0, 6);
+    if (clean.length < 4 || clean === mobileInfo.pin) return;
+    const res = await fetch("/api/lobby/pin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: clean })
+    }).then((r) => r.json()).catch(() => null);
+    if (res && res.ok) {
+      pinCustomized = true;
+      mobileInfo = res;
+      renderLobby();
+      syncHost();
+    }
+  }
+  $("lobby-pin").addEventListener("input", (e) => {
+    const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
+    if (e.target.value !== clean) e.target.value = clean;
+    clearTimeout(pinSaveTimer);
+    if (clean.length >= 4) {
+      pinSaveTimer = setTimeout(() => commitCustomPin(clean), 250);
+    }
+  });
+  $("lobby-pin").addEventListener("blur", (e) => {
+    const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
+    if (clean.length >= 4) {
+      commitCustomPin(clean);
+    } else if (serverOnline) {
+      e.target.value = mobileInfo.pin || "";
+    }
+  });
+  $("lobby-pin").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.target.blur();
+    }
+  });
+
   $("btn-shuffle-teams").addEventListener("click", async () => {
     if (!serverOnline) return;
     const res = await fetch("/api/lobby/shuffle", {
@@ -1575,6 +1635,7 @@
       body: JSON.stringify({ rotatePin: true })
     }).then((r) => r.json()).catch(() => null);
     if (res && res.ok) {
+      pinCustomized = true;
       mobileInfo = res;
       mobilePlayers = [];
       renderLobby();

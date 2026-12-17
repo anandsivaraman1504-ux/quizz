@@ -295,12 +295,22 @@ class GameHub:
         self.broadcast("mobile_answer", evt, target_roles=("stage",))
         return 200, {"ok": True, "submitted": clean}
 
-    def reset_lobby(self, rotate_pin: bool = False):
+    def set_pin(self, new_pin: str, base_url: str = "") -> tuple[int, dict]:
+        clean = "".join(ch for ch in str(new_pin) if ch.isdigit())[:6]
+        if len(clean) < 4:
+            return 400, {"ok": False, "error": "PIN must be 4 to 6 digits."}
+        with self.lock:
+            self.pin = clean
+            info = self.info_payload(base_url)
+        self.broadcast("pin_updated", {"pin": clean}, target_roles=("player",))
+        return 200, info
+
+    def reset_lobby(self, rotate_pin: bool = False, base_url: str = ""):
         with self.lock:
             self.players.clear()
             if rotate_pin:
                 self.pin = f"{random.randint(100000, 999999)}"
-            info = self.info_payload()
+            info = self.info_payload(base_url)
         self.broadcast("players", {"players": []})
         self.broadcast("kicked", {"pin": info["pin"]}, target_roles=("player",))
         return info
@@ -339,6 +349,16 @@ class KahootHandler(SimpleHTTPRequestHandler):
         except Exception:
             return {}
 
+    def request_base_url(self) -> str:
+        env_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if env_url:
+            return env_url
+        host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").split(",")[0].strip()
+        proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",")[0].strip()
+        if host and not host.startswith(("127.0.0.1", "localhost")):
+            return f"{proto}://{host}"
+        return ""
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -348,15 +368,7 @@ class KahootHandler(SimpleHTTPRequestHandler):
             return super().do_GET()
 
         if path == "/api/info":
-            env_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
-            host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").split(",")[0].strip()
-            proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",")[0].strip()
-            base_url = ""
-            if env_url:
-                base_url = env_url
-            elif host and not host.startswith(("127.0.0.1", "localhost")):
-                base_url = f"{proto}://{host}"
-            return self.send_json(200, HUB.info_payload(base_url))
+            return self.send_json(200, HUB.info_payload(self.request_base_url()))
 
         if path == "/api/events":
             qs = parse_qs(parsed.query)
@@ -427,12 +439,16 @@ class KahootHandler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
 
         if path == "/api/lobby/reset":
-            info = HUB.reset_lobby(bool(body.get("rotatePin", False)))
+            info = HUB.reset_lobby(bool(body.get("rotatePin", False)), self.request_base_url())
             return self.send_json(200, info)
 
         if path == "/api/lobby/shuffle":
             plist = HUB.shuffle_teams()
             return self.send_json(200, {"ok": True, "players": plist})
+
+        if path == "/api/lobby/pin":
+            status, res = HUB.set_pin(body.get("pin", ""), self.request_base_url())
+            return self.send_json(status, res)
 
         return self.send_json(404, {"ok": False, "error": "Unknown API endpoint"})
 

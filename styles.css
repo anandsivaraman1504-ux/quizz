@@ -511,14 +511,28 @@ html, body {
   background: rgba(255, 183, 3, 0.14);
   border: 1.5px solid var(--amber);
   margin-bottom: 10px;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.lobby-pin {
+.lobby-pin-box:focus-within {
+  border-color: #fff;
+  box-shadow: 0 0 24px rgba(255, 183, 3, 0.55);
+}
+.lobby-pin,
+.lobby-pin-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  outline: none;
   font-family: var(--font-display);
   font-size: 1.95rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: #fff;
   text-shadow: 0 0 18px rgba(255, 183, 3, 0.6);
   line-height: 1.1;
+}
+.lobby-pin-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .lobby-qr-wrap {

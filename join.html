@@ -610,7 +610,10 @@
           st.textContent = "🔒 LOCKED OUT THIS QUESTION (0 NEGATIVE PTS)";
         } else {
           st.classList.add("turn");
-          const nextPts = [100, 50, 25, 10][Math.min(solvedList.length, 3)];
+          const tLeft = liveState.timerLeft ?? 20;
+          const timeCap = tLeft > 10 ? 100 : (tLeft > 5 ? 50 : 25);
+          const rankCap = [100, 50, 25, 10][Math.min(solvedList.length, 3)];
+          const nextPts = Math.min(timeCap, rankCap);
           st.textContent = `⚡ RACE FOR +${nextPts} PTS — BUZZ OR TYPE!`;
           canAct = true;
         }
@@ -671,6 +674,14 @@
         saveSession(null);
         showErr("Host reset the lobby. Please rejoin with the new PIN.");
         renderPlayerView();
+      });
+      es.addEventListener("pin_updated", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d && d.pin && session) {
+            saveSession({ ...session, pin: d.pin });
+          }
+        } catch (_) {}
       });
       es.addEventListener("shuffled", (e) => {
         try {

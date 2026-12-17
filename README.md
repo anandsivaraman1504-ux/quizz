@@ -5,7 +5,7 @@ A complete, broadcast-style interactive game show crafted for **Energy Conservat
 ## What's Inside
 - **1 Example Demo (`SOLAR PANEL`) + 3 Rounds × 16 Questions (48 Total) + 3 Tiebreakers**
   - **4 Teams (Random Balanced Assignment · No Elimination)**
-  - **Split Scoring on Every Question (Zero Negative Points!):** Multiple teams can answer before time runs out — **1st = `+100 pts` · 2nd = `+50 pts` · 3rd = `+25 pts` · 4th = `+10 pts`** (`0` penalty for wrong guesses).
+  - **Time + Speed Split Scoring (Zero Negative Points!):** **>10s left = `+100 pts` · `6–10s` left = `+50 pts` · `≤5s` left = `+25 pts`** (and when multiple teams solve within the clock, split `100 → 50 → 25 → 10`; `0` penalty for wrong guesses).
   1. **Example Demo:** **SOLAR PANEL** (`sun` + `glass_panel`) shown before starting (0 pts).
   2. **Round 1 — SPARK LINK (16 Qs):** 2 pictures per puzzle, 20s timer.
   3. **Round 2 — POWER STRETCH (16 Qs):** 3 progressive pictures hidden behind flip cards, 30s timer!
