@@ -86,19 +86,21 @@ class GameHub:
         self.last_buzz_lock_ts = 0.0
         self.subscribers: list[tuple[str, queue.Queue]] = []
 
-    def join_url(self) -> str:
-        return f"http://{self.lan_ip}:{self.port}/join?pin={self.pin}"
+    def join_url(self, base_url: str = "") -> str:
+        base = base_url.rstrip("/") if base_url else f"http://{self.lan_ip}:{self.port}"
+        return f"{base}/join?pin={self.pin}"
 
-    def info_payload(self) -> dict:
+    def info_payload(self, base_url: str = "") -> dict:
         with self.lock:
-            url = self.join_url()
+            base = base_url.rstrip("/") if base_url else f"http://{self.lan_ip}:{self.port}"
+            url = f"{base}/join?pin={self.pin}"
             return {
                 "ok": True,
                 "pin": self.pin,
                 "lanIp": self.lan_ip,
                 "port": self.port,
                 "joinUrl": url,
-                "shortUrl": f"http://{self.lan_ip}:{self.port}/join",
+                "shortUrl": f"{base}/join",
                 "qrSvg": make_qr_svg(url, module_px=6, quiet=3),
                 "players": self.public_players(),
                 "playerCount": len(self.players),
@@ -346,7 +348,15 @@ class KahootHandler(SimpleHTTPRequestHandler):
             return super().do_GET()
 
         if path == "/api/info":
-            return self.send_json(200, HUB.info_payload())
+            env_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+            host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").split(",")[0].strip()
+            proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",")[0].strip()
+            base_url = ""
+            if env_url:
+                base_url = env_url
+            elif host and not host.startswith(("127.0.0.1", "localhost")):
+                base_url = f"{proto}://{host}"
+            return self.send_json(200, HUB.info_payload(base_url))
 
         if path == "/api/events":
             qs = parse_qs(parsed.query)
