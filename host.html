@@ -247,12 +247,12 @@
 
       document.getElementById("team-list").innerHTML = st.teams.map(t => {
         const buzz = st.buzzedTeamId === t.id;
-        const turn = !st.buzzedTeamId && st.activeTeamId === t.id;
+        const qPos = (st.buzzQueue || []).findIndex(b => b.teamId === t.id) + 1;
         const lock = (st.lockedTeams || []).includes(t.id);
         return `<div class="team-row ${buzz ? "buzzed" : ""} ${lock ? "locked" : ""}" style="--c:${t.color};">
           <div>
-            <div style="font-weight:900;font-size:0.88rem;">${t.id}. ${t.name} ${buzz ? "🔔" : turn ? "◀ TURN" : ""}</div>
-            <div style="font-size:0.7rem;color:#94a3b8;">${lock ? "Locked out" : "Ready"}</div>
+            <div style="font-weight:900;font-size:0.88rem;">${t.id}. ${t.name} ${buzz ? "🔔 #1" : (qPos > 1 ? `⏳ #${qPos}` : "")}</div>
+            <div style="font-size:0.7rem;color:#94a3b8;">${lock ? "Locked out" : (buzz ? "Answering now!" : (qPos > 1 ? `Queued #${qPos}` : "Ready"))}</div>
           </div>
           <div class="t-score" style="color:${t.color};">${t.score}</div>
           <div class="t-btns">

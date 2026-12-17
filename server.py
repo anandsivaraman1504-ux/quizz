@@ -77,6 +77,7 @@ class GameHub:
             "isPass": False,
             "lockedTeams": [],
             "solvedTeams": [],
+            "buzzQueue": [],
             "timerTotal": 20,
             "timerLeft": 20,
             "timerRunning": False,
@@ -84,6 +85,7 @@ class GameHub:
             "lastOutcome": None,
         }
         self.last_buzz_lock_ts = 0.0
+        self.buzz_queue: list[dict] = []
         self.subscribers: list[tuple[str, queue.Queue]] = []
 
     def join_url(self, base_url: str = "") -> str:
@@ -211,13 +213,14 @@ class GameHub:
 
     def update_stage_state(self, new_state: dict):
         with self.lock:
+            prev_qid = self.stage_state.get("qId")
             # Sanitize strictly so answers/hints are never leaked to mobile clients before reveal
             allowed_keys = {
                 "screen", "eventTitle", "companyName", "teams", "currentRound",
                 "qIndex", "qId", "totalQuestions", "mode", "revealStyle",
                 "clues", "answerRevealed", "revealedAnswer", "fact",
                 "activeTeamId", "buzzedTeamId", "buzzedBy", "isPass",
-                "lockedTeams", "solvedTeams", "timerTotal", "timerLeft", "timerRunning",
+                "lockedTeams", "solvedTeams", "buzzQueue", "timerTotal", "timerLeft", "timerRunning",
                 "stakesLabel", "lastOutcome", "roundName", "roundCode",
                 "doubleVoltage",
             }
@@ -227,6 +230,13 @@ class GameHub:
             if not self.stage_state.get("answerRevealed"):
                 self.stage_state["revealedAnswer"] = ""
                 self.stage_state["fact"] = ""
+            if self.stage_state.get("qId") != prev_qid or self.stage_state.get("answerRevealed"):
+                self.buzz_queue = []
+            else:
+                locked = set(self.stage_state.get("lockedTeams") or [])
+                self.buzz_queue = [b for b in self.buzz_queue if b["teamId"] not in locked]
+            if "buzzQueue" not in new_state:
+                self.stage_state["buzzQueue"] = list(self.buzz_queue)
             if not self.stage_state.get("buzzedTeamId"):
                 self.last_buzz_lock_ts = 0.0
             snap = dict(self.stage_state)
@@ -249,20 +259,26 @@ class GameHub:
                 return 409, {"ok": False, "error": "Your team is locked out for this question!"}
             if tid in [x.get("teamId") for x in (st.get("solvedTeams") or [])]:
                 return 409, {"ok": False, "error": "Your team already scored on this question!"}
-            now = time.time()
-            if st.get("buzzedTeamId") or (now - self.last_buzz_lock_ts < 1.2):
-                return 409, {"ok": False, "error": "Someone already buzzed first!"}
+            for idx, b in enumerate(self.buzz_queue):
+                if b["teamId"] == tid:
+                    return 409, {"ok": False, "error": f"Your team is already #{idx + 1} in the buzz queue!"}
 
-            self.last_buzz_lock_ts = now
+            now = time.time()
+            pos = len(self.buzz_queue) + 1
             evt = {
                 "teamId": tid,
                 "playerId": pid,
                 "playerName": player["name"],
                 "avatar": player["avatar"],
                 "ts": now,
+                "position": pos,
             }
+            self.buzz_queue.append(evt)
+            self.stage_state["buzzQueue"] = list(self.buzz_queue)
+            snap = dict(self.stage_state)
         self.broadcast("buzz_attempt", evt, target_roles=("stage",))
-        return 200, {"ok": True, "buzzed": evt}
+        self.broadcast("state", snap, target_roles=("player",))
+        return 200, {"ok": True, "position": pos, "buzzed": evt}
 
     def handle_answer(self, pid: str, pin: str, text: str) -> tuple[int, dict]:
         clean = " ".join(str(text).split())[:64]
@@ -282,6 +298,8 @@ class GameHub:
                 return 409, {"ok": False, "error": "Your team is locked out for this question!"}
             if tid in [x.get("teamId") for x in (st.get("solvedTeams") or [])]:
                 return 409, {"ok": False, "error": "Your team already scored on this question!"}
+            if st.get("buzzedTeamId") and st.get("buzzedTeamId") != tid:
+                return 409, {"ok": False, "error": "Wait! Another team currently has buzz priority."}
 
             evt = {
                 "teamId": tid,

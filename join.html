@@ -584,44 +584,55 @@
         const locked = (liveState.lockedTeams || []).includes(session.teamId);
         const solvedList = liveState.solvedTeams || [];
         const mySolved = solvedList.find(x => x.teamId === session.teamId);
+        const queue = liveState.buzzQueue || [];
+        const myQueuePos = queue.findIndex(b => b.teamId === session.teamId) + 1;
         const buzzedTid = liveState.buzzedTeamId || 0;
         const buzzTeamObj = teams.find(t => t.id === buzzedTid);
 
         const st = $("m-status");
         st.className = "status-banner";
-        let canAct = false;
+        let canBuzz = false;
+        let canType = false;
 
         if (liveState.answerRevealed) {
           st.classList.add("turn");
           st.textContent = mySolved
             ? `🎉 YOU SCORED +${mySolved.pts} PTS (#${mySolved.rank})!`
-            : "TIME'S UP · ANSWER REVEALED!";
+            : "ANSWER REVEALED!";
         } else if (mySolved) {
           st.classList.add("turn");
-          st.textContent = `🎉 CORRECT! #${mySolved.rank} · +${mySolved.pts} PTS! Wait for timer…`;
+          st.textContent = `🎉 CORRECT! +${mySolved.pts} PTS!`;
         } else if (buzzedTid === session.teamId) {
           st.classList.add("buzzed");
-          st.textContent = `🔔 ${liveState.buzzedBy || "YOUR TEAM"} BUZZED IN! ANSWER NOW!`;
-        } else if (buzzedTid) {
-          st.classList.add("wait");
-          st.textContent = `🔔 ${buzzTeamObj ? buzzTeamObj.name : "TEAM " + buzzedTid} BUZZED IN FIRST!`;
+          st.textContent = `🔔 #1 PRIORITY — YOUR TURN TO ANSWER NOW!`;
+          canType = true;
         } else if (locked) {
           st.classList.add("locked");
           st.textContent = "🔒 LOCKED OUT THIS QUESTION (0 NEGATIVE PTS)";
+        } else if (myQueuePos > 1) {
+          st.classList.add("wait");
+          st.textContent = `⏳ QUEUED #${myQueuePos} — If #${myQueuePos - 1} misses, it moves to you!`;
+        } else if (buzzedTid) {
+          st.classList.add("turn");
+          st.textContent = `🔔 ${buzzTeamObj ? buzzTeamObj.name : "TEAM " + buzzedTid} is answering — TAP BUZZ to queue next!`;
+          canBuzz = true;
+        } else if (liveState.timerLeft === 0) {
+          st.classList.add("wait");
+          st.textContent = "⏰ TIME UP! Tap Buzz if host allows, or wait for next Q.";
+          canBuzz = true;
         } else {
           st.classList.add("turn");
           const tLeft = liveState.timerLeft ?? 20;
           const timeCap = tLeft > 10 ? 100 : (tLeft > 5 ? 50 : 25);
-          const rankCap = [100, 50, 25, 10][Math.min(solvedList.length, 3)];
-          const nextPts = Math.min(timeCap, rankCap);
-          st.textContent = `⚡ RACE FOR +${nextPts} PTS — BUZZ OR TYPE!`;
-          canAct = true;
+          st.textContent = `⚡ RACE FOR +${timeCap} PTS — BUZZ OR TYPE FAST!`;
+          canBuzz = true;
+          canType = true;
         }
 
         $("m-controls").style.display = (liveState.answerRevealed || mySolved || locked) ? "none" : "flex";
-        $("btn-buzz").disabled = !canAct;
-        $("inp-answer").disabled = !canAct;
-        $("btn-submit-ans").disabled = !canAct;
+        $("btn-buzz").disabled = !canBuzz;
+        $("inp-answer").disabled = !canType;
+        $("btn-submit-ans").disabled = !canType;
 
         const rev = $("m-reveal");
         if (liveState.answerRevealed) {
@@ -750,9 +761,10 @@
         pin: session.pin
       });
       if (!ok || !data.ok) {
-        showToast(data.error || "Too slow!", true);
+        showToast(data.error || "Could not buzz.", true);
       } else {
-        showToast("🔔 BUZZED IN! Answer now!");
+        const pos = data.position || 1;
+        showToast(pos === 1 ? "🔔 #1 BUZZED IN! ANSWER NOW!" : `⏳ #${pos} IN QUEUE — Ready if #1 misses!`);
       }
     });
 

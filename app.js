@@ -45,7 +45,8 @@
       buzzedBy: "", // mobile player name + avatar if buzzed via phone
       isPass: false,
       lockedTeams: [], // team ids locked out for current question
-      solvedTeams: [], // [{ teamId, rank, pts, by }] for 100 / 50 / 25 / 10 split scoring
+      solvedTeams: [], // [{ teamId, rank, pts, by }] for scoring
+      buzzQueue: [], // [{ teamId, byName }] ordered buzz priority queue
       timerTotal: 20,
       timerLeft: 20,
       timerRunning: false,
@@ -94,17 +95,20 @@
     if (q.isExample) {
       return { label: "💡 PRACTICE DEMO · 0 PTS", pts: 0, wrong: 0, mega: false };
     }
+    const wrongCnt = (state.lockedTeams || []).length;
+    const priorityTiers = CFG.tierPoints || [100, 50, 25, 10];
+    const pts = wrongCnt === 0
+      ? getTimeCapPts()
+      : priorityTiers[Math.min(wrongCnt, priorityTiers.length - 1)];
+
     if (q.isTiebreaker) {
-      const tPts = getTimeCapPts();
-      return { label: `⚡ TIEBREAKER · +${tPts} PTS`, pts: tPts, wrong: 0, mega: true };
+      return { label: `⚡ TIEBREAKER · +${pts} PTS`, pts, wrong: 0, mega: true };
     }
-    const tiers = CFG.tierPoints || [100, 50, 25, 10];
-    const solvedCnt = (state.solvedTeams || []).length;
-    const rankCap = tiers[Math.min(solvedCnt, tiers.length - 1)];
-    const timeCap = getTimeCapPts();
-    const pts = Math.min(rankCap, timeCap);
+    const label = wrongCnt === 0
+      ? `>10s: 100 · ≤10s: 50 · ≤5s: 25 (NOW: +${pts})`
+      : `PASS #${wrongCnt + 1} PRIORITY · +${pts} PTS (0 NEGATIVE)`;
     return {
-      label: `>10s: 100 · ≤10s: 50 · ≤5s: 25 (NOW: +${pts})`,
+      label,
       pts,
       wrong: 0,
       mega: !!q.doubleVoltage
@@ -255,6 +259,7 @@
     state.isPass = false;
     state.lockedTeams = [];
     state.solvedTeams = [];
+    state.buzzQueue = [];
     state.activeTeamId = 0;
     state.timerTotal = 20;
     state.timerLeft = 20;
@@ -281,6 +286,7 @@
     state.isPass = false;
     state.lockedTeams = [];
     state.solvedTeams = [];
+    state.buzzQueue = [];
     state.activeTeamId = 0;
     state.timerTotal = 25;
     state.timerLeft = 25;
@@ -310,6 +316,7 @@
     state.isPass = false;
     state.lockedTeams = [];
     state.solvedTeams = [];
+    state.buzzQueue = [];
     state.activeTeamId = 0;
     state.timerTotal = r.timerSeconds;
     state.timerLeft = r.timerSeconds;
@@ -352,7 +359,15 @@
     if (state.buzzedTeamId) {
       const bt = getTeam(state.buzzedTeamId);
       turnPill.style.setProperty("--active-team-color", bt.color);
-      turnText.textContent = state.buzzedBy ? `🔔 ${state.buzzedBy} (${bt.name})` : `🔔 ${bt.name}`;
+      const qLen = (state.buzzQueue || []).length;
+      const qNote = qLen > 1 ? ` · ${qLen} IN QUEUE` : "";
+      turnText.textContent = state.buzzedBy ? `🔔 ${state.buzzedBy} (${bt.name})${qNote}` : `🔔 ${bt.name}${qNote}`;
+    } else if (state.lockedTeams.length >= state.teams.length && !state.answerRevealed) {
+      turnPill.style.setProperty("--active-team-color", "#ff2e93");
+      turnText.textContent = "ALL TEAMS TRIED · CLICK REVEAL (R)";
+    } else if (state.timerLeft === 0 && !state.answerRevealed) {
+      turnPill.style.setProperty("--active-team-color", "#ffb703");
+      turnText.textContent = "TIME'S UP · BUZZ OR CLICK REVEAL (R)";
     } else if ((state.solvedTeams || []).length > 0) {
       const last = state.solvedTeams[state.solvedTeams.length - 1];
       const lt = getTeam(last.teamId);
@@ -426,12 +441,18 @@
       card.classList.toggle("show-label", state.answerRevealed);
     });
 
-    // Buzzer Lock-In Banner
+    // Buzzer Lock-In Banner + Priority Queue
     const bb = $("buzz-banner");
     if (state.buzzedTeamId && !state.answerRevealed) {
       const bt = getTeam(state.buzzedTeamId);
       bb.style.setProperty("--buzz-color", bt.color);
-      $("buzz-team-name").textContent = state.buzzedBy ? `${state.buzzedBy} · ${bt.name}` : bt.name;
+      const ptsNow = getCurrentStakes().pts;
+      const baseLabel = state.buzzedBy ? `${state.buzzedBy} · ${bt.name} (+${ptsNow})` : `${bt.name} (+${ptsNow})`;
+      const waiting = (state.buzzQueue || []).slice(1);
+      const waitStr = waiting.length
+        ? ` | NEXT: ${waiting.map((w, i) => `#${i + 2} ${getTeam(w.teamId)?.name || "T" + w.teamId}`).join(" → ")}`
+        : "";
+      $("buzz-team-name").textContent = baseLabel + waitStr;
       bb.classList.add("visible");
     } else {
       bb.classList.remove("visible");
@@ -507,9 +528,12 @@
       const r = rankOf(t);
       const rankBadge = maxScore > 0 ? (r === 1 ? "👑" : `#${r}`) : "";
       const mobCnt = mobilePlayers.filter((p) => p.teamId === t.id).length;
+      const qPos = (state.buzzQueue || []).findIndex((b) => b.teamId === t.id) + 1;
       const topRightBadge = solvedEntry
         ? `<span class="podium-solved-badge">#${solvedEntry.rank} +${solvedEntry.pts}</span>`
-        : (!isLocked && rankBadge ? `<span class="podium-rank">${rankBadge}</span>` : "");
+        : (qPos > 0 && !state.answerRevealed
+            ? `<span class="podium-rank" style="color:#ffb703;">#${qPos}</span>`
+            : (!isLocked && rankBadge ? `<span class="podium-rank">${rankBadge}</span>` : ""));
 
       pod.innerHTML = `
         <span class="podium-key">${t.id}</span>
@@ -593,11 +617,8 @@
       if (state.timerLeft === 0) {
         stopTimer();
         SFX.timeout();
-        setTimeout(() => {
-          if (!state.answerRevealed && state.timerLeft === 0 && !state.buzzedTeamId) {
-            revealAnswer(false);
-          }
-        }, 650);
+        // Never auto-reveal answer when timer hits 0; host reveals manually via Reveal (R).
+        renderStage(false);
       } else if (state.timerLeft <= 5) {
         SFX.urgent();
       } else {
@@ -669,18 +690,35 @@
     if (state.answerRevealed) return;
     if (state.lockedTeams.includes(teamId)) return;
     if ((state.solvedTeams || []).some((x) => x.teamId === teamId)) return;
-    stopTimer();
-    state.buzzedTeamId = teamId;
-    state.buzzedBy = byName;
-    SFX.buzz(teamId);
+    if (!Array.isArray(state.buzzQueue)) state.buzzQueue = [];
+    if (state.buzzQueue.some((b) => b.teamId === teamId)) return;
+
+    state.buzzQueue.push({ teamId, byName });
+    if (!state.buzzedTeamId) {
+      stopTimer();
+      state.buzzedTeamId = teamId;
+      state.buzzedBy = byName;
+      SFX.buzz(teamId);
+    } else {
+      SFX.tick();
+    }
     renderStage(false);
     syncHost();
     syncMobileStage();
   }
 
   function cancelBuzz() {
-    state.buzzedTeamId = 0;
-    state.buzzedBy = "";
+    if (Array.isArray(state.buzzQueue) && state.buzzedTeamId) {
+      state.buzzQueue = state.buzzQueue.filter((b) => b.teamId !== state.buzzedTeamId);
+    }
+    if (state.buzzQueue && state.buzzQueue.length > 0) {
+      const nxt = state.buzzQueue[0];
+      state.buzzedTeamId = nxt.teamId;
+      state.buzzedBy = nxt.byName || "";
+    } else {
+      state.buzzedTeamId = 0;
+      state.buzzedBy = "";
+    }
     renderStage(false);
     syncHost();
     syncMobileStage();
@@ -691,6 +729,7 @@
     const q = getQ();
     if (q.isExample) {
       stopTimer();
+      state.buzzQueue = [];
       state.buzzedTeamId = 0;
       state.buzzedBy = "";
       revealAnswer(false);
@@ -710,27 +749,14 @@
     const by = state.buzzedBy || "";
     state.solvedTeams.push({ teamId: tid, rank, pts, by });
 
-    if (!fromMobile) stopTimer();
+    stopTimer();
     adjustScore(tid, pts, true);
+    state.buzzQueue = [];
     state.buzzedTeamId = 0;
     state.buzzedBy = "";
+    revealAnswer(false);
     SFX.correct();
-    launchConfetti(rank === 1 ? 45 : 22);
-
-    const allDone = state.solvedTeams.length + state.lockedTeams.length >= state.teams.length;
-    if (allDone) {
-      revealAnswer(false);
-      return;
-    }
-    // Resume timer for remaining teams if time is left!
-    if (!fromMobile && state.timerLeft > 0 && !state.timerRunning) {
-      startTimer();
-    } else {
-      renderStage(false);
-      saveState();
-      syncHost();
-      syncMobileStage();
-    }
+    launchConfetti(55);
   }
 
   function markWrong(explicitTeamId = null) {
@@ -739,19 +765,28 @@
     if (!tid) return;
 
     stopTimer();
-    // Zero negative points! Just lock out this team for the current question.
+    // Zero negative points! Lock out this team for the current question.
     if (!state.lockedTeams.includes(tid)) state.lockedTeams.push(tid);
-    state.buzzedTeamId = 0;
-    state.buzzedBy = "";
+    state.buzzQueue = (state.buzzQueue || []).filter((b) => b.teamId !== tid);
     SFX.wrong();
 
-    // If all teams finished/locked out, reveal answer automatically
-    if ((state.solvedTeams || []).length + state.lockedTeams.length >= state.teams.length) {
-      revealAnswer(false);
+    // Automatically move priority to the next team waiting in the buzz queue!
+    if (state.buzzQueue.length > 0) {
+      const nxt = state.buzzQueue[0];
+      state.buzzedTeamId = nxt.teamId;
+      state.buzzedBy = nxt.byName || "";
+      SFX.buzz(nxt.teamId);
+      renderStage(false);
+      syncHost();
+      syncMobileStage();
       return;
     }
 
-    if (state.timerLeft > 0 && !state.timerRunning) {
+    state.buzzedTeamId = 0;
+    state.buzzedBy = "";
+
+    // Never auto-reveal answer even if all teams tried; host reveals with R.
+    if (state.timerLeft > 0 && (state.solvedTeams.length + state.lockedTeams.length < state.teams.length) && !state.timerRunning) {
       startTimer();
     } else {
       renderStage(false);
@@ -805,7 +840,9 @@
     const q = getQ();
     state.revealedCount = q.clues.length;
     state.answerRevealed = true;
+    state.buzzQueue = [];
     state.buzzedTeamId = 0;
+    state.buzzedBy = "";
     if (!q.isExample && !q.isTiebreaker && !state.completedQs.includes(q.id)) state.completedQs.push(q.id);
     if (playSound) SFX.reveal();
     renderStage(false);
@@ -1035,6 +1072,7 @@
         isPass: state.isPass,
         lockedTeams: state.lockedTeams,
         solvedTeams: state.solvedTeams,
+        buzzQueue: state.buzzQueue,
         timerTotal: state.timerTotal,
         timerLeft: state.timerLeft,
         timerRunning: state.timerRunning,
@@ -1477,6 +1515,7 @@
       isPass: state.isPass,
       lockedTeams: state.lockedTeams,
       solvedTeams: state.solvedTeams,
+      buzzQueue: state.buzzQueue,
       timerTotal: state.timerTotal,
       timerLeft: state.timerLeft,
       timerRunning: state.timerRunning,
@@ -1524,7 +1563,7 @@
       stageES.addEventListener("buzz_attempt", (e) => {
         try {
           const evt = JSON.parse(e.data);
-          if (state.screen === "play" && !state.answerRevealed && !state.buzzedTeamId) {
+          if (state.screen === "play" && !state.answerRevealed) {
             buzzTeam(evt.teamId, `${evt.avatar} ${evt.playerName}`);
           }
         } catch (_) {}
