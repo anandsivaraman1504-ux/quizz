@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>⚡ Join ENERGY CONNEXION — Mobile Player</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>⚡</text></svg>" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: rgba(12, 19, 46, 0.92);
+      --border: rgba(0, 229, 255, 0.28);
+      --cyan: #00e5ff;
+      --amber: #ffb703;
+      --green: #10e88a;
+      --red: #ff3b5c;
+      --pink: #ff2e93;
+      --text: #f4f8ff;
+      --muted: #9fb3d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 46, 147, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.22), transparent 45%),
+        #050816;
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 20px;
+      gap: 12px;
+    }
+
+    .logo {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+    .logo-top {
+      font-weight: 900; font-size: 1.35rem; letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #ffb703, #ff2e93);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .logo-bot {
+      font-weight: 900; font-size: 1.85rem; letter-spacing: 0.08em; margin-top: -4px;
+      background: linear-gradient(90deg, #ffffff, #00e5ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    .label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(110, 193, 255, 0.3);
+      background: rgba(4, 8, 22, 0.85);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      outline: none;
+      margin-bottom: 13px;
+    }
+    .input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22); }
+    .input-pin {
+      text-align: center;
+      font-size: 1.55rem;
+      letter-spacing: 0.24em;
+      color: var(--amber);
+    }
+
+    .avatars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .av-btn {
+      aspect-ratio: 1;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .av-btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.22);
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+    .team-tile {
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-top: 4px solid var(--tc);
+      background: rgba(7, 12, 32, 0.9);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .team-tile.active {
+      border-color: #fff;
+      background: color-mix(in srgb, var(--tc) 25%, #09112b);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 55%, transparent);
+      transform: translateY(-2px);
+    }
+    .team-tile-name {
+      font-weight: 900; font-size: 0.86rem; letter-spacing: 0.04em; color: var(--tc);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .team-tile-sub {
+      font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-weight: 700;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255, 200, 140, 0.8);
+      background: linear-gradient(135deg, #ff6a00 0%, #ff2e93 100%);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 46, 147, 0.45);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .err-msg {
+      display: none;
+      margin-bottom: 11px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 59, 92, 0.18);
+      border: 1px solid var(--red);
+      color: #ffd1da;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .err-msg.show { display: block; }
+
+    /* Views */
+    .view { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .view.active { display: flex; }
+
+    /* Top Player Header */
+    .p-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1.5px solid var(--tc, var(--cyan));
+    }
+    .p-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .p-av { font-size: 1.55rem; }
+    .p-name { font-weight: 900; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-team { font-size: 0.72rem; font-weight: 800; color: var(--tc, var(--cyan)); letter-spacing: 0.05em; }
+    .p-score-box {
+      text-align: right; flex-shrink: 0;
+    }
+    .p-score { font-weight: 900; font-size: 1.25rem; color: var(--amber); line-height: 1; }
+    .p-pts-lbl { font-size: 0.62rem; color: var(--muted); font-weight: 800; letter-spacing: 0.12em; }
+
+    /* Lobby Waiting */
+    .lobby-hero { text-align: center; padding: 24px 16px; }
+    .pulse-ring {
+      width: 68px; height: 68px; margin: 0 auto 12px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--tc, #00e5ff) 25%, transparent);
+      border: 2.5px solid var(--tc, #00e5ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+
+    .mates-list { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }
+    .mate-pill {
+      padding: 6px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.82rem; font-weight: 700;
+    }
+
+    /* Live Play */
+    .meta-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 800; color: var(--amber);
+    }
+    .timer-track {
+      width: 100%; height: 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); overflow: hidden;
+    }
+    .timer-bar {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.35s linear, background 0.25s ease;
+    }
+    .timer-bar.danger { background: linear-gradient(90deg, var(--red), #ff8fa3); }
+
+    .clues-mini {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 4px 0;
+    }
+    .clue-thumb {
+      width: 92px; height: 92px; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(0, 229, 255, 0.55); background: #0a122e;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.8rem; color: var(--amber);
+    }
+    .clue-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .clue-thumb.locked {
+      border-style: dashed; border-color: rgba(255, 140, 60, 0.75);
+      background: rgba(255, 92, 0, 0.14);
+    }
+
+    .status-banner {
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1.5px solid var(--cyan);
+      color: #dffbff;
+    }
+    .status-banner.turn { background: rgba(16, 232, 138, 0.16); border-color: var(--green); color: #ccffeb; }
+    .status-banner.wait { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); color: var(--muted); }
+    .status-banner.locked { background: rgba(255, 59, 92, 0.16); border-color: var(--red); color: #ffd1da; }
+    .status-banner.buzzed { background: rgba(255, 183, 3, 0.22); border-color: var(--amber); color: #fff4c2; }
+
+    /* Giant Kahoot-style Buzzer */
+    .buzzer-btn {
+      width: 100%;
+      min-height: 112px;
+      border-radius: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      background: radial-gradient(circle at 50% 30%, #ff8533, #ff2e93 85%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.55rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #8a0f4b, 0 18px 36px rgba(255, 46, 147, 0.5);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .buzzer-btn:active:not(:disabled) {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 #8a0f4b, 0 8px 18px rgba(255, 46, 147, 0.45);
+    }
+    .buzzer-btn:disabled {
+      opacity: 0.35;
+      filter: grayscale(0.75);
+      box-shadow: 0 6px 0 #26304d;
+      cursor: not-allowed;
+    }
+
+    .answer-form {
+      display: flex; gap: 8px; margin-top: 4px;
+    }
+    .answer-form input {
+      flex: 1; padding: 12px 13px; border-radius: 13px;
+      border: 1.5px solid rgba(0, 229, 255, 0.4);
+      background: rgba(4, 8, 22, 0.9); color: #fff;
+      font-size: 1rem; font-weight: 800; outline: none;
+    }
+    .answer-form button {
+      padding: 0 18px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #00c4e8, #2563eb);
+      color: #fff; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+    }
+    .answer-form button:disabled, .answer-form input:disabled { opacity: 0.4; }
+
+    .reveal-card {
+      text-align: center;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(6, 56, 44, 0.95), rgba(8, 22, 54, 0.95));
+      border: 2px solid var(--green);
+    }
+    .reveal-ans { font-size: 1.55rem; font-weight: 900; color: #fff; letter-spacing: 0.06em; }
+    .reveal-fact { font-size: 0.84rem; color: #b7f7dc; margin-top: 6px; line-height: 1.38; }
+
+    .toast {
+      text-align: center; font-size: 0.84rem; font-weight: 800;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(16, 232, 138, 0.16); border: 1px solid var(--green); color: #ccffeb;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.err { background: rgba(255, 59, 92, 0.18); border-color: var(--red); color: #ffd1da; }
+
+    .btn-ghost {
+      background: transparent; border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted); padding: 8px 14px; border-radius: 10px;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+
+    .rank-list { display: grid; gap: 8px; margin-top: 10px; }
+    .rank-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: 13px;
+      background: rgba(255,255,255,0.05); border-left: 5px solid var(--tc);
+      font-weight: 800;
+    }
+    .rank-row.mine { background: rgba(0, 229, 255, 0.16); outline: 1.5px solid var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-top">⚡ ENERGY</div>
+      <div class="logo-bot">CONNEXION</div>
+    </div>
+
+    <!-- ==================================================================
+         VIEW 1: LOGIN SCREEN (PIN + NAME + AVATAR + TEAM)
+         ================================================================== -->
+    <section id="view-login" class="view active">
+      <div class="card">
+        <div class="err-msg" id="login-err"></div>
+
+        <label class="label" for="inp-pin">Game PIN (Shown on Projector)</label>
+        <input class="input input-pin" id="inp-pin" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+
+        <label class="label" for="inp-name">Your Name</label>
+        <input class="input" id="inp-name" type="text" maxlength="20" placeholder="Enter your name..." />
+
+        <label class="label">Pick Your Avatar</label>
+        <div class="avatars" id="avatar-grid"></div>
+
+        <label class="label">Team Assignment</label>
+        <div style="padding:11px 13px;border-radius:13px;background:rgba(0,229,255,0.09);border:1.5px dashed rgba(0,229,255,0.45);font-size:0.84rem;color:#dffbff;margin-bottom:15px;line-height:1.35;">
+          🎲 <strong>Random &amp; Fair!</strong> You will be randomly placed into one of the <strong>4 teams</strong> as soon as you join.
+        </div>
+
+        <button class="btn-primary" id="btn-join">🎲 Join Random Team</button>
+      </div>
+      <p style="text-align:center;font-size:0.74rem;color:var(--muted);">
+        Energy Conservation Week · Make sure your phone is on the same Wi-Fi!
+      </p>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 2+: LOGGED IN PLAYER SHELL
+         ================================================================== -->
+    <section id="view-player" class="view">
+      <div class="p-topbar" id="p-topbar">
+        <div class="p-who">
+          <span class="p-av" id="p-av">⚡</span>
+          <div style="min-width:0;">
+            <div class="p-name" id="p-name">Player</div>
+            <div class="p-team" id="p-team">TEAM 1</div>
+          </div>
+        </div>
+        <div class="p-score-box">
+          <div class="p-score" id="p-score">0</div>
+          <div class="p-pts-lbl">TEAM PTS</div>
+        </div>
+      </div>
+
+      <!-- Substate A: Waiting in Lobby / Round Intro -->
+      <div id="sub-lobby" class="card lobby-hero">
+        <div class="pulse-ring" id="lobby-ring">⚡</div>
+        <h2 id="lobby-title" style="font-size:1.3rem;margin-bottom:6px;">You're In!</h2>
+        <p id="lobby-sub" style="font-size:0.9rem;color:var(--muted);">Watch the big screen — the host will launch the round shortly.</p>
+        <div class="mates-list" id="mates-list"></div>
+        <div style="margin-top:18px;">
+          <button class="btn-ghost" id="btn-leave">Log Out</button>
+        </div>
+      </div>
+
+      <!-- Substate B: Live Question Play -->
+      <div id="sub-play" style="display:none;flex-direction:column;gap:10px;">
+        <div class="card" style="padding:13px;">
+          <div class="meta-bar">
+            <span id="m-round">R1 · SPARK LINK</span>
+            <span id="m-qnum">Q 01 / 50</span>
+            <span id="m-stakes">+10 PTS</span>
+          </div>
+          <div class="timer-track" style="margin:8px 0 6px;">
+            <div class="timer-bar" id="m-timer-bar"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);font-weight:800;">
+            <span id="m-timer-status">READY</span>
+            <span id="m-timer-sec">20s</span>
+          </div>
+          <div class="clues-mini" id="m-clues"></div>
+        </div>
+
+        <div class="status-banner" id="m-status">OPEN BUZZER!</div>
+
+        <div id="m-controls" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="buzzer-btn" id="btn-buzz">
+            <span>🔔 BUZZ IN!</span>
+            <span style="font-size:0.74rem;font-weight:700;opacity:0.9;letter-spacing:0.06em;">TAP TO ANSWER FIRST</span>
+          </button>
+
+          <form class="answer-form" id="answer-form">
+            <input id="inp-answer" type="text" maxlength="64" placeholder="Or type your answer here..." autocomplete="off" />
+            <button type="submit" id="btn-submit-ans">SEND</button>
+          </form>
+        </div>
+
+        <div class="toast" id="m-toast"></div>
+
+        <div class="reveal-card" id="m-reveal" style="display:none;">
+          <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.14em;color:var(--amber);margin-bottom:4px;">ANSWER</div>
+          <div class="reveal-ans" id="m-reveal-word">SOLAR PANEL</div>
+          <div class="reveal-fact" id="m-reveal-fact"></div>
+        </div>
+      </div>
+
+      <!-- Substate C: Standings / Finale -->
+      <div id="sub-standings" class="card" style="display:none;">
+        <div style="text-align:center;">
+          <div style="font-size:2rem;" id="st-icon">🏆</div>
+          <h2 id="st-heading" style="font-size:1.3rem;color:var(--amber);margin:4px 0;">LEADERBOARD</h2>
+          <p id="st-my-rank" style="font-size:0.92rem;font-weight:800;color:#dffbff;"></p>
+        </div>
+        <div class="rank-list" id="st-rank-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const AVATARS = ["⚡", "🌞", "🌱", "🔋", "🌊", "🚀", "🦊", "🔥"];
+    const STORE_KEY = "ec_mobile_player_v1";
+
+    let session = null; // { playerId, name, avatar, teamId, pin }
+    let selectedAvatar = "⚡";
+    let selectedTeamId = 1;
+    let livePlayers = [];
+    let liveState = null;
+    let es = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+
+    function saveSession(s) {
+      session = s;
+      try {
+        if (s) localStorage.setItem(STORE_KEY, JSON.stringify(s));
+        else localStorage.removeItem(STORE_KEY);
+      } catch (_) {}
+    }
+
+    function showErr(msg) {
+      const el = $("login-err");
+      el.textContent = msg;
+      el.classList.toggle("show", !!msg);
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = $("m-toast");
+      el.textContent = msg;
+      el.className = "toast show" + (isErr ? " err" : "");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function renderAvatars() {
+      $("avatar-grid").innerHTML = AVATARS.map(a =>
+        `<button type="button" class="av-btn ${a === selectedAvatar ? "active" : ""}" data-av="${a}">${a}</button>`
+      ).join("");
+      $("avatar-grid").querySelectorAll(".av-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          selectedAvatar = b.dataset.av;
+          renderAvatars();
+        });
+      });
+    }
+
+    function renderJoinTeams() {
+      // Teams are assigned randomly on the server
+    }
+
+    function renderPlayerView() {
+      if (!session) {
+        $("view-login").classList.add("active");
+        $("view-player").classList.remove("active");
+        renderJoinTeams();
+        return;
+      }
+
+      $("view-login").classList.remove("active");
+      $("view-player").classList.add("active");
+
+      const teams = (liveState && liveState.teams) || [];
+      const myTeam = teams.find(t => t.id === session.teamId) || { id: session.teamId, name: "TEAM " + session.teamId, color: "#00e5ff", score: 0 };
+
+      $("p-topbar").style.setProperty("--tc", myTeam.color);
+      $("p-av").textContent = session.avatar;
+      $("p-name").textContent = session.name;
+      $("p-team").textContent = myTeam.name;
+      $("p-score").textContent = myTeam.score || 0;
+
+      const screen = (liveState && liveState.screen) || "home";
+      $("sub-lobby").style.display = (screen === "home" || screen === "lobby" || screen === "round-intro") ? "block" : "none";
+      $("sub-play").style.display = screen === "play" ? "flex" : "none";
+      $("sub-standings").style.display = (screen === "standings" || screen === "finale") ? "block" : "none";
+
+      if (screen === "home" || screen === "lobby" || screen === "round-intro") {
+        $("lobby-ring").style.setProperty("--tc", myTeam.color);
+        $("lobby-ring").textContent = session.avatar;
+        if (screen === "round-intro") {
+          $("lobby-title").textContent = `${liveState.roundCode || "NEXT ROUND"}: ${liveState.roundName || ""}`;
+          $("lobby-sub").textContent = "Read the rules on the projector — starting in seconds!";
+        } else {
+          $("lobby-title").textContent = `Welcome to ${myTeam.name}!`;
+          $("lobby-sub").textContent = "You're logged in! Watch the big screen to start.";
+        }
+        const mates = livePlayers.filter(p => p.teamId === session.teamId);
+        $("mates-list").innerHTML = mates.map(m =>
+          `<span class="mate-pill">${m.avatar} ${escapeHtml(m.name)}</span>`
+        ).join("");
+      }
+
+      if (screen === "play" && liveState) {
+        $("m-round").textContent = `R${liveState.currentRound} · ${liveState.roundName || ""}`;
+        $("m-qnum").textContent = `Q ${String(liveState.qId || 1).padStart(2, "0")} / ${liveState.totalQuestions || 50}`;
+        $("m-stakes").textContent = liveState.stakesLabel || "";
+
+        const pct = liveState.timerTotal > 0 ? Math.max(0, (liveState.timerLeft / liveState.timerTotal) * 100) : 0;
+        const bar = $("m-timer-bar");
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle("danger", liveState.timerLeft <= 5);
+        $("m-timer-sec").textContent = `${liveState.timerLeft}s`;
+        $("m-timer-status").textContent = liveState.timerRunning ? "CLOCK RUNNING" : (liveState.timerLeft === 0 ? "TIME UP" : "PAUSED / READY");
+
+        // Clues (only revealed ones!)
+        const clues = liveState.clues || [];
+        $("m-clues").innerHTML = clues.map(c =>
+          c.revealed
+            ? `<div class="clue-thumb"><img src="assets/clues/${c.id}.jpg" alt="Clue"/></div>`
+            : `<div class="clue-thumb locked">?</div>`
+        ).join("");
+
+        const locked = (liveState.lockedTeams || []).includes(session.teamId);
+        const solvedList = liveState.solvedTeams || [];
+        const mySolved = solvedList.find(x => x.teamId === session.teamId);
+        const buzzedTid = liveState.buzzedTeamId || 0;
+        const buzzTeamObj = teams.find(t => t.id === buzzedTid);
+
+        const st = $("m-status");
+        st.className = "status-banner";
+        let canAct = false;
+
+        if (liveState.answerRevealed) {
+          st.classList.add("turn");
+          st.textContent = mySolved
+            ? `🎉 YOU SCORED +${mySolved.pts} PTS (#${mySolved.rank})!`
+            : "TIME'S UP · ANSWER REVEALED!";
+        } else if (mySolved) {
+          st.classList.add("turn");
+          st.textContent = `🎉 CORRECT! #${mySolved.rank} · +${mySolved.pts} PTS! Wait for timer…`;
+        } else if (buzzedTid === session.teamId) {
+          st.classList.add("buzzed");
+          st.textContent = `🔔 ${liveState.buzzedBy || "YOUR TEAM"} BUZZED IN! ANSWER NOW!`;
+        } else if (buzzedTid) {
+          st.classList.add("wait");
+          st.textContent = `🔔 ${buzzTeamObj ? buzzTeamObj.name : "TEAM " + buzzedTid} BUZZED IN FIRST!`;
+        } else if (locked) {
+          st.classList.add("locked");
+          st.textContent = "🔒 LOCKED OUT THIS QUESTION (0 NEGATIVE PTS)";
+        } else {
+          st.classList.add("turn");
+          const nextPts = [100, 50, 25, 10][Math.min(solvedList.length, 3)];
+          st.textContent = `⚡ RACE FOR +${nextPts} PTS — BUZZ OR TYPE!`;
+          canAct = true;
+        }
+
+        $("m-controls").style.display = (liveState.answerRevealed || mySolved || locked) ? "none" : "flex";
+        $("btn-buzz").disabled = !canAct;
+        $("inp-answer").disabled = !canAct;
+        $("btn-submit-ans").disabled = !canAct;
+
+        const rev = $("m-reveal");
+        if (liveState.answerRevealed) {
+          rev.style.display = "block";
+          $("m-reveal-word").textContent = liveState.revealedAnswer || "";
+          $("m-reveal-fact").textContent = liveState.fact || "";
+        } else {
+          rev.style.display = "none";
+        }
+      }
+
+      if (screen === "standings" || screen === "finale") {
+        const sorted = [...teams].sort((a, b) => b.score - a.score);
+        const myRank = sorted.findIndex(t => t.id === session.teamId) + 1;
+        $("st-icon").textContent = screen === "finale" ? (myRank === 1 ? "👑" : "🏆") : "📊";
+        $("st-heading").textContent = screen === "finale" ? "FINAL STANDINGS" : "LIVE STANDINGS";
+        $("st-my-rank").textContent = myRank === 1 ? "🎉 YOU ARE IN 1ST PLACE!" : `Your team is currently #${myRank} with ${myTeam.score} pts!`;
+        $("st-rank-list").innerHTML = sorted.map((t, i) => `
+          <div class="rank-row ${t.id === session.teamId ? "mine" : ""}" style="--tc:${t.color};">
+            <span>#${i + 1} ${escapeHtml(t.name)}</span>
+            <span style="color:${t.color};">${t.score} pts</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function connectSSE() {
+      if (es) es.close();
+      es = new EventSource("/api/events?role=player");
+      es.addEventListener("state", (e) => {
+        try {
+          const prevQ = liveState && liveState.qId;
+          liveState = JSON.parse(e.data);
+          if (prevQ && liveState.qId !== prevQ) {
+            $("inp-answer").value = "";
+          }
+          renderJoinTeams();
+          renderPlayerView();
+        } catch (_) {}
+      });
+      es.addEventListener("players", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          livePlayers = d.players || [];
+          renderJoinTeams();
+          renderPlayerView();
+        } catch (_) {}
+      });
+      es.addEventListener("kicked", (e) => {
+        saveSession(null);
+        showErr("Host reset the lobby. Please rejoin with the new PIN.");
+        renderPlayerView();
+      });
+      es.addEventListener("shuffled", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          livePlayers = d.players || [];
+          if (session) {
+            const me = livePlayers.find(p => p.id === session.playerId);
+            if (me) {
+              saveSession({ ...session, teamId: me.teamId });
+            }
+          }
+          renderPlayerView();
+        } catch (_) {}
+      });
+    }
+
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      return { ok: res.ok, data };
+    }
+
+    $("btn-join").addEventListener("click", async () => {
+      showErr("");
+      const pin = $("inp-pin").value.trim();
+      const name = $("inp-name").value.trim();
+      const { ok, data } = await postJson("/api/join", {
+        pin,
+        name,
+        avatar: selectedAvatar,
+        playerId: session ? session.playerId : ""
+      });
+      if (!ok || !data.ok) {
+        showErr(data.error || "Could not join game.");
+        return;
+      }
+      saveSession({
+        playerId: data.player.id,
+        name: data.player.name,
+        avatar: data.player.avatar,
+        teamId: data.player.teamId,
+        pin
+      });
+      livePlayers = data.players || [];
+      liveState = data.state || liveState;
+      renderPlayerView();
+    });
+
+    $("btn-leave").addEventListener("click", async () => {
+      if (session) {
+        await postJson("/api/player/leave", { playerId: session.playerId }).catch(() => {});
+      }
+      saveSession(null);
+      renderPlayerView();
+    });
+
+    $("btn-buzz").addEventListener("click", async () => {
+      if (!session) return;
+      if (navigator.vibrate) navigator.vibrate(65);
+      const { ok, data } = await postJson("/api/player/buzz", {
+        playerId: session.playerId,
+        pin: session.pin
+      });
+      if (!ok || !data.ok) {
+        showToast(data.error || "Too slow!", true);
+      } else {
+        showToast("🔔 BUZZED IN! Answer now!");
+      }
+    });
+
+    $("answer-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!session) return;
+      const txt = $("inp-answer").value.trim();
+      if (!txt) return;
+      if (navigator.vibrate) navigator.vibrate(40);
+      const { ok, data } = await postJson("/api/player/answer", {
+        playerId: session.playerId,
+        pin: session.pin,
+        text: txt
+      });
+      if (!ok || !data.ok) {
+        showToast(data.error || "Could not submit.", true);
+      } else {
+        $("inp-answer").value = "";
+        showToast(`📨 Sent "${txt}"!`);
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    // Boot
+    (async function boot() {
+      const qs = new URLSearchParams(location.search);
+      const urlPin = qs.get("pin");
+      const saved = loadSavedSession();
+
+      if (urlPin) $("inp-pin").value = urlPin;
+      else if (saved && saved.pin) $("inp-pin").value = saved.pin;
+
+      if (saved) {
+        $("inp-name").value = saved.name || "";
+        selectedAvatar = saved.avatar || "⚡";
+        selectedTeamId = saved.teamId || 1;
+      }
+
+      renderAvatars();
+      renderJoinTeams();
+      connectSSE();
+
+      try {
+        const info = await fetch("/api/info").then(r => r.json());
+        if (info && info.ok) {
+          livePlayers = info.players || [];
+          if (!urlPin && !$("inp-pin").value) {
+            // Leave PIN blank unless QR or saved, for real Kahoot feel (auto-rejoin if same PIN)
+          }
+          if (saved && saved.pin === info.pin) {
+            const { ok, data } = await postJson("/api/join", saved);
+            if (ok && data.ok) {
+              saveSession({ ...saved, playerId: data.player.id });
+              liveState = data.state || liveState;
+            }
+          }
+        }
+      } catch (_) {}
+
+      renderJoinTeams();
+      renderPlayerView();
+    })();
+  </script>
+</body>
+</html>

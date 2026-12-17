@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENERGY CONNEXION — Live TV Quiz Show</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>⚡</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="studio-bg"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- ====================================================================
+         SCREEN 1: HOME / STUDIO TITLE & TEAM SETUP
+         ==================================================================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-topbar">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          <span>ON AIR · LIVE EDITION</span>
+        </div>
+        <div class="dock-group">
+          <button class="icon-btn" id="btn-mobile-lobby" title="Open Kahoot Mobile Join Lobby (QR + Game PIN)">📱 Mobile Lobby (<span id="home-player-count">0</span>)</button>
+          <button class="icon-btn" id="btn-test-sfx" title="Test Speakers / Sound Check">🔊 Test SFX</button>
+          <button class="icon-btn" id="btn-open-host-home" title="Open Secret Host Console in a second window (H)">
+            🎛️ Host Console
+          </button>
+          <a class="icon-btn" href="host-guide.html" target="_blank" style="text-decoration:none;" title="Open Printable 50-Question Host Guide">
+            📋 Host Guide
+          </a>
+          <button class="icon-btn" id="btn-mute-home" title="Toggle Sound (M)">🔊 Sound</button>
+          <button class="icon-btn" id="btn-fs-home" title="Fullscreen (F)">⛶ Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="home-hero">
+        <div class="brand-logo">
+          <span class="brand-top">⚡ ENERGY</span>
+          <span class="brand-bottom">CONNEXION</span>
+          <div class="brand-sub-pill" id="home-event-pill">
+            <span>ENERGY CONSERVATION WEEK</span>
+            <span>·</span>
+            <span>CONNECT • CONSERVE • CONQUER</span>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-chip">🎬 <strong>3</strong> Rounds (No Elimination)</div>
+          <div class="stat-chip">👥 <strong>4</strong> Teams</div>
+          <div class="stat-chip">🖼️ <strong>3 × 16</strong> Puzzles (+ Example &amp; Tiebreakers)</div>
+          <div class="stat-chip">💯 <strong>100 / 50 / 25</strong> Split Scoring</div>
+          <div class="stat-chip">🛡️ <strong>Zero</strong> Negative Points</div>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-meta-row">
+            <div>
+              <label class="field-label" for="input-event">Event Title</label>
+              <input class="studio-input" id="input-event" type="text" maxlength="48" />
+            </div>
+            <div>
+              <label class="field-label" for="input-company">Company / Department Subtitle</label>
+              <input class="studio-input" id="input-company" type="text" maxlength="48" placeholder="e.g., ACME CORP · CHENNAI CAMPUS" />
+            </div>
+          </div>
+
+          <label class="field-label">4 Competing Teams (Click any name to rename — Press keys 1–4 to buzz live!)</label>
+          <div class="teams-setup-grid" id="teams-setup-grid"></div>
+        </div>
+
+        <div class="home-actions">
+          <button class="btn btn-cyan btn-lg" id="btn-open-lobby-cta" style="display:none;">
+            📱 Mobile Join Lobby (<span id="cta-player-count">0</span>)
+          </button>
+          <button class="btn btn-amber btn-lg" id="btn-demo-home" title="Show Solar Panel demo question before starting">
+            💡 Example Question
+          </button>
+          <button class="btn btn-primary btn-lg" id="btn-start-show">
+            ▶ Start Live Show
+          </button>
+          <button class="btn btn-cyan btn-lg" id="btn-resume-show" style="display:none;">
+            ↻ Resume Saved Show
+          </button>
+          <button class="btn btn-ghost" id="btn-reset-saved" style="display:none;">
+            ↺ Reset Scores
+          </button>
+        </div>
+      </div>
+
+      <div class="home-footer">
+        <strong>Energy Conservation Week Special</strong> · Pro Tip: Drag <strong>Host Console</strong> onto your laptop screen &amp; hit <strong>F11</strong> on the projector!
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 1B: KAHOOT-STYLE MOBILE JOIN LOBBY (QR + GAME PIN + ROSTER)
+         ==================================================================== -->
+    <section id="screen-lobby" class="screen">
+      <div class="lobby-grid">
+        <div class="lobby-join-card">
+          <div class="round-code-pill" style="background:linear-gradient(90deg,#00e5ff,#10e88a);margin-bottom:10px;">
+            📱 JOIN ON YOUR PHONE (WI-FI)
+          </div>
+          <div class="lobby-url-box">
+            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.14em;color:#9fb3d9;">GO TO THIS LINK ON MOBILE</div>
+            <div class="lobby-url" id="lobby-short-url">http://127.0.0.1:8788/join</div>
+          </div>
+          <div class="lobby-pin-box">
+            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.16em;color:#ffe28a;">GAME PIN</div>
+            <div class="lobby-pin" id="lobby-pin">------</div>
+          </div>
+          <div class="lobby-qr-wrap" id="lobby-qr-wrap" title="Scan with phone camera to join instantly"></div>
+          <p class="lobby-offline-note" id="lobby-offline-note" style="display:none;">
+            ⚠️ To let colleagues join on mobile phones, launch via <strong>START_KAHOOT_SERVER.bat</strong> (or <code>python server.py</code>).
+          </p>
+          <div class="home-actions" style="margin-top:10px;">
+            <button class="btn btn-ghost btn-sm" id="btn-shuffle-teams" title="Randomly reshuffle all joined players across the 4 teams">🔀 Shuffle Teams</button>
+            <button class="btn btn-ghost btn-sm" id="btn-rotate-pin">↻ New PIN</button>
+            <button class="btn btn-ghost btn-sm" id="btn-lobby-back">← Back</button>
+          </div>
+        </div>
+
+        <div class="lobby-roster-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="font-family:var(--font-display);font-size:1.55rem;color:#fff;letter-spacing:0.04em;">LIVE PLAYERS LOBBY</h2>
+              <p style="font-size:0.86rem;color:#9fb3d9;">Players appear here the instant they log in on their phone!</p>
+            </div>
+            <div class="stat-chip" style="border-color:var(--green);">👥 <strong id="lobby-total-players">0</strong> Joined</div>
+          </div>
+          <div class="lobby-teams-grid" id="lobby-teams-grid"></div>
+          <div class="home-actions" style="margin-top:16px;">
+            <button class="btn btn-amber btn-lg" id="btn-demo-lobby">💡 Example (Solar Panel)</button>
+            <button class="btn btn-primary btn-lg" id="btn-lobby-start">▶ Start Round 1 Now!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 2: ROUND INTRO BUMPER
+         ==================================================================== -->
+    <section id="screen-round-intro" class="screen">
+      <div class="round-bumper">
+        <div class="round-code-pill" id="ri-code">ROUND 01</div>
+        <h1 class="round-big-title" id="ri-title">SPARK LINK</h1>
+        <div class="round-subtitle" id="ri-sub">One-by-Two Warm-Up</div>
+        <p class="round-tagline" id="ri-tag">Connect 2 pictures into one clean energy term!</p>
+        <ul class="round-rules-list" id="ri-rules"></ul>
+        <div class="home-actions">
+          <button class="btn btn-amber" id="btn-demo-intro" style="display:none;">💡 Show Example First</button>
+          <button class="btn btn-primary btn-lg" id="btn-begin-round">
+            ⚡ Launch Round <span class="kbd">Enter</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-ri-home">← Setup</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3: LIVE GAME STAGE
+         ==================================================================== -->
+    <section id="screen-play" class="screen">
+      <!-- Top Header -->
+      <header class="stage-header">
+        <div class="hdr-left">
+          <div class="mini-logo" id="btn-mini-home" title="Return to Title / Setup">⚡ ENERGY CONNEXION</div>
+          <div class="round-pill" id="hdr-round-pill">R1 · SPARK LINK</div>
+          <button class="q-counter" id="btn-q-jump" title="Jump to any question (G)">Q 01 / 50</button>
+        </div>
+
+        <div class="hdr-right">
+          <button class="icon-btn" id="btn-sfx-board" title="Crowd Soundboard (Applause, Drumroll, Hype)">🎵 SFX</button>
+          <button class="icon-btn" id="btn-show-rules" title="Show Round Rules">📜 Rules</button>
+          <button class="icon-btn" id="btn-standings" title="Show Leaderboard (L)">🏆 Board</button>
+          <button class="icon-btn" id="btn-open-host" title="Open Secret Host Console (H)">🎛️ Host</button>
+          <button class="icon-btn" id="btn-toggle-dock" title="Hide/Show bottom controls (D)">▼ Dock</button>
+          <button class="icon-btn" id="btn-shortcuts" title="Keyboard Shortcuts (?)">?</button>
+          <button class="icon-btn" id="btn-mute" title="Mute / Unmute (M)">🔊</button>
+          <button class="icon-btn" id="btn-fs" title="Fullscreen (F)">⛶</button>
+        </div>
+      </header>
+
+      <!-- Progress Ribbon -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <!-- Center Arena: Clues + Timer -->
+      <main class="stage-arena">
+        <div class="clue-stage-col">
+          <!-- Turn / Buzzer / Stakes broadcast strip -->
+          <div class="stage-status-strip">
+            <div class="turn-pill" id="hdr-turn-pill">
+              <span class="dot"></span>
+              <span id="hdr-turn-text">TURN: SOLAR SPARKS</span>
+            </div>
+            <div class="stakes-pill" id="hdr-stakes-pill">+10 PTS</div>
+          </div>
+
+          <!-- Power Stretch clue progress strip (Round 2 only) -->
+          <div class="stretch-bar" id="stretch-bar">
+            <span style="font-size:0.74rem;font-weight:800;color:#ffb703;margin-right:4px;">🔓 CLUES:</span>
+            <span class="stretch-step" data-tier="1">PIC 1</span>
+            <span class="stretch-step" data-tier="2">PIC 2</span>
+            <span class="stretch-step" data-tier="3">PIC 3</span>
+          </div>
+
+          <!-- Picture Clues -->
+          <div class="clues-row" id="clues-row"></div>
+
+          <!-- Active Buzzer Lock-In Banner -->
+          <div class="buzz-banner" id="buzz-banner">
+            <span style="font-size:1.3rem;">🔔</span>
+            <span class="buzz-team-name" id="buzz-team-name">SOLAR SPARKS</span>
+            <span style="font-weight:800;color:#fff;letter-spacing:0.06em;">BUZZED IN!</span>
+            <button class="btn btn-green btn-sm" id="btn-buzz-correct">✓ Correct <span class="kbd">C</span></button>
+            <button class="btn btn-red btn-sm" id="btn-buzz-wrong">✗ Wrong <span class="kbd">X</span></button>
+            <button class="btn btn-ghost btn-sm" id="btn-buzz-cancel">Cancel</button>
+          </div>
+
+          <!-- Optional On-Stage Hint -->
+          <div class="hint-banner" id="hint-banner"></div>
+
+          <!-- Dramatic Answer Reveal -->
+          <div class="answer-banner" id="answer-banner">
+            <div class="answer-word" id="answer-word">SOLAR PANEL</div>
+            <div class="answer-fact" id="answer-fact"></div>
+          </div>
+        </div>
+
+        <!-- Circular Countdown Timer -->
+        <aside class="timer-col">
+          <div class="timer-ring-wrap" id="timer-ring-wrap" title="Click or press Space to Start / Pause timer">
+            <svg class="timer-svg" viewBox="0 0 140 140">
+              <circle class="timer-track-circle" cx="70" cy="70" r="60"></circle>
+              <circle class="timer-prog-circle" id="timer-prog-circle" cx="70" cy="70" r="60"
+                stroke-dasharray="376.99" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-readout">
+              <span class="timer-num" id="timer-num">20</span>
+              <span class="timer-label" id="timer-label">READY</span>
+            </div>
+          </div>
+          <div class="timer-quick-btns">
+            <button class="btn btn-cyan btn-sm" id="btn-timer-toggle">▶ Start</button>
+            <button class="btn btn-ghost btn-sm" id="btn-timer-reset" title="Reset Timer (T)">↺</button>
+          </div>
+        </aside>
+      </main>
+
+      <!-- 6 Team Podiums -->
+      <div class="podiums-row" id="podiums-row"></div>
+
+      <!-- Collapsible Host Control Dock -->
+      <footer class="host-dock" id="host-dock">
+        <div class="dock-group">
+          <button class="btn btn-cyan btn-sm" id="dock-timer">▶ Timer <span class="kbd">Space</span></button>
+          <button class="btn btn-amber btn-sm" id="dock-stretch" style="display:none;">🔓 Stretch Next Pic <span class="kbd">N</span></button>
+          <button class="btn btn-ghost btn-sm" id="dock-pass">↷ Pass / Steal <span class="kbd">P</span></button>
+          <button class="btn btn-ghost btn-sm" id="dock-hint">💡 Hint <span class="kbd">I</span></button>
+        </div>
+        <div class="dock-group">
+          <button class="btn btn-green btn-sm" id="dock-correct">✓ Correct <span class="kbd">C</span></button>
+          <button class="btn btn-red btn-sm" id="dock-wrong">✗ Wrong <span class="kbd">X</span></button>
+          <button class="btn btn-primary btn-sm" id="dock-reveal">★ Reveal Answer <span class="kbd">R</span></button>
+        </div>
+        <div class="dock-group">
+          <button class="btn btn-ghost btn-sm" id="dock-undo" title="Undo last score change (Z)">↶ Undo</button>
+          <button class="btn btn-ghost btn-sm" id="dock-prev">← Prev</button>
+          <button class="btn btn-cyan btn-sm" id="dock-next">Next → <span class="kbd">→</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 4: LIVE STANDINGS / LEADERBOARD
+         ==================================================================== -->
+    <section id="screen-standings" class="screen">
+      <div class="standings-card">
+        <div class="round-code-pill" id="st-badge">LIVE LEADERBOARD</div>
+        <h2 class="standings-title" id="st-title">CURRENT STANDINGS</h2>
+        <div class="standings-list" id="standings-list"></div>
+        <div class="home-actions">
+          <button class="btn btn-primary btn-lg" id="btn-st-continue">Continue →</button>
+          <button class="btn btn-ghost" id="btn-st-back">← Back to Stage</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 5: GRAND FINALE WINNER PODIUM
+         ==================================================================== -->
+    <section id="screen-finale" class="screen">
+      <div class="standings-card" style="max-width:920px;border-color:#ffd166;">
+        <div class="round-code-pill" style="background:linear-gradient(90deg,#ffd166,#ff5c00);">🏆 GRAND FINALE CHAMPIONS</div>
+        <h2 class="standings-title" id="fin-title">ENERGY CONNEXION 2026</h2>
+        <p style="color:#b7f7dc;font-weight:700;margin-top:-10px;" id="fin-sub">Thank you for playing — remember: the cleanest unit of energy is the one you save!</p>
+
+        <div class="winner-stage" id="winner-stage"></div>
+        <div class="finale-others" id="finale-others"></div>
+
+        <div class="home-actions">
+          <button class="btn btn-primary btn-lg" id="btn-fin-tiebreaker">⚡ Play Tiebreaker</button>
+          <button class="btn btn-amber btn-lg" id="btn-confetti-again">🎉 Celebrate Again</button>
+          <button class="btn btn-cyan" id="btn-fin-review">← Back to Q48</button>
+          <button class="btn btn-ghost" id="btn-fin-home">🏠 New Show</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: QUESTION JUMP GRID (1–50)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-qgrid">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🎯 JUMP TO QUESTION (1–48 · DEMO · TIEBREAKERS)</h3>
+        <button class="btn btn-ghost btn-sm" id="btn-close-qgrid">✕ Close</button>
+      </div>
+      <div id="qgrid-body"></div>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="font-size:0.76rem;color:#9fb3d9;">
+          <span style="color:#10e88a;">■</span> Answered &nbsp;
+          <span style="color:#00e5ff;">■</span> Current &nbsp;
+          <span style="color:#ff2e93;">■</span> 2× Mega Volt
+        </div>
+        <div class="dock-group">
+          <button class="btn btn-amber btn-sm" id="btn-jump-finale">🏆 Jump to Winner Podium</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: CROWD SOUNDBOARD
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-sfx">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>🎵 LIVE CROWD SOUNDBOARD</h3>
+        <button class="btn btn-ghost btn-sm" id="btn-close-sfx">✕ Close</button>
+      </div>
+      <p style="font-size:0.84rem;color:#9fb3d9;margin-bottom:14px;">
+        Fire instant TV-show reactions anytime to hype up the room! (Also available inside the Secret Host Console.)
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+        <button class="btn btn-green" data-sfx="applause">👏 Crowd Applause</button>
+        <button class="btn btn-amber" data-sfx="drumroll">🥁 Suspense Drumroll</button>
+        <button class="btn btn-primary" data-sfx="airhorn">📯 Hype Airhorn</button>
+        <button class="btn btn-cyan" data-sfx="correct">✨ Correct Ding-Ding</button>
+        <button class="btn btn-ghost" data-sfx="pass">↷ Pass / Steal Alert</button>
+        <button class="btn btn-red" data-sfx="sadTrombone">🎺 Funny Miss (Wah-Wah)</button>
+        <button class="btn btn-amber" data-sfx="nextRound">🎬 Round Fanfare</button>
+        <button class="btn btn-primary" data-sfx="victory">🏆 Champion Fanfare</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: KEYBOARD SHORTCUTS
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-shortcuts">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>⌨️ KEYBOARD SHORTCUTS</h3>
+        <button class="btn btn-ghost btn-sm" id="btn-close-shortcuts">✕ Close</button>
+      </div>
+      <table class="shortcuts-table">
+        <tr><td><span class="kbd">Space</span></td><td>Start / Pause countdown timer</td></tr>
+        <tr><td><span class="kbd">T</span></td><td>Reset current timer</td></tr>
+        <tr><td><span class="kbd">N</span></td><td>Stretch / reveal next hidden picture (Round 2)</td></tr>
+        <tr><td><span class="kbd">1</span> – <span class="kbd">4</span></td><td>Buzz / select Team 1–4 (pauses timer)</td></tr>
+        <tr><td><span class="kbd">C</span></td><td>Mark active / buzzed team <strong>Correct</strong></td></tr>
+        <tr><td><span class="kbd">X</span></td><td>Mark active / buzzed team <strong>Wrong</strong> (locks out)</td></tr>
+        <tr><td><span class="kbd">P</span></td><td>Pass to next team (steal mode, 10s)</td></tr>
+        <tr><td><span class="kbd">I</span></td><td>Toggle on-stage hint banner</td></tr>
+        <tr><td><span class="kbd">R</span></td><td>Reveal answer + breakdown + energy fact</td></tr>
+        <tr><td><span class="kbd">←</span> / <span class="kbd">→</span></td><td>Previous / Next question</td></tr>
+        <tr><td><span class="kbd">L</span></td><td>Toggle Leaderboard</td></tr>
+        <tr><td><span class="kbd">G</span></td><td>Open 1–50 Question Jump Grid</td></tr>
+        <tr><td><span class="kbd">H</span></td><td>Open Secret Host Console (2nd window)</td></tr>
+        <tr><td><span class="kbd">D</span></td><td>Hide / Show bottom control dock (clean TV mode)</td></tr>
+        <tr><td><span class="kbd">Z</span></td><td>Undo last score change</td></tr>
+        <tr><td><span class="kbd">M</span> / <span class="kbd">F</span></td><td>Mute sound / Toggle fullscreen</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

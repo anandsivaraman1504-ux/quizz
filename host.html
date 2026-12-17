@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎛️ Secret Host Console — ENERGY CONNEXION</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🎛️</text></svg>" />
+  <style>
+    :root {
+      --bg: #070b1a; --card: #0f1733; --border: rgba(0,229,255,0.28);
+      --cyan: #00e5ff; --amber: #ffb703; --green: #10e88a; --red: #ff3b5c; --magenta: #ff2e93;
+      --text: #f1f5f9; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      padding: 14px; line-height: 1.4;
+    }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .top h1 { font-size: 1rem; letter-spacing: 0.08em; color: var(--amber); }
+    .status { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(16,232,138,0.16); color: var(--green); border: 1px solid var(--green); }
+    .status.off { background: rgba(255,59,92,0.16); color: var(--red); border-color: var(--red); }
+
+    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+    .secret-answer {
+      font-size: 2rem; font-weight: 900; letter-spacing: 0.05em; color: var(--green);
+      background: rgba(16,232,138,0.09); border: 2px solid var(--green); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 8px;
+    }
+    .aliases { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .breakdown { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .bd-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 10px 4px 4px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .bd-chip img { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; }
+    .bd-chip.hidden-pic { opacity: 0.45; border-style: dashed; border-color: var(--amber); }
+
+    .note-box {
+      padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--amber); font-size: 0.86rem; margin-bottom: 8px;
+    }
+    .note-box.fact { border-left-color: var(--cyan); color: #cbd5e1; }
+
+    .timer-big {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,0.35); margin-bottom: 10px;
+    }
+    .timer-val { font-size: 2.3rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--cyan); }
+    .timer-val.danger { color: var(--red); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    button {
+      padding: 9px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: #1a264f; color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.15); }
+    .b-green { background: #059669; border-color: var(--green); }
+    .b-red { background: #be123c; border-color: var(--red); }
+    .b-amber { background: #d97706; border-color: var(--amber); color: #1f1100; }
+    .b-cyan { background: #0284c7; border-color: var(--cyan); }
+    .b-pink { background: linear-gradient(90deg, #ff5c00, #ff2e93); border-color: #fff; }
+
+    .team-list { display: grid; gap: 7px; }
+    .team-row {
+      display: grid; grid-template-columns: 1fr 54px auto; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.05);
+      border-left: 4px solid var(--c);
+    }
+    .team-row.buzzed { background: rgba(255,183,3,0.22); outline: 2px solid var(--amber); }
+    .team-row.locked { opacity: 0.45; }
+    .t-score { font-size: 1.25rem; font-weight: 900; text-align: right; }
+    .t-btns { display: flex; gap: 4px; }
+    .t-btns button { padding: 5px 8px; font-size: 0.72rem; }
+
+    .qstrip {
+      margin-top: 12px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px;
+    }
+    .qb {
+      padding: 6px 2px; font-size: 0.76rem; border-radius: 7px; text-align: center;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .qb.cur { background: var(--cyan); color: #04101f; }
+    .qb.done { background: rgba(16,232,138,0.2); border-color: var(--green); }
+    .qb.mega { border-color: var(--magenta); color: #ffb3d9; }
+
+    @media (max-width: 780px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .qstrip { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>🎛️ SECRET HOST CONSOLE — KEEP OFF PROJECTOR!</h1>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="status off" id="conn-status">● Connecting to Stage…</span>
+      <button onclick="send('TOGGLE_DOCK')">Toggle Stage Dock</button>
+      <button onclick="send('TOGGLE_MUTE')" id="btn-mute">🔊 Mute</button>
+      <button onclick="send('STANDINGS')">🏆 Board</button>
+      <button onclick="send('BACK_STAGE')">📺 Stage</button>
+      <button onclick="send('FINALE')" class="b-amber">👑 Finale</button>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- Left: Secret Answer & Stage Controls -->
+    <div class="card">
+      <div class="label" id="q-meta">QUESTION 01 / 50 · ROUND 1 · SPARK LINK</div>
+      <div class="secret-answer" id="q-answer">SOLAR PANEL</div>
+      <div class="aliases" id="q-aliases"></div>
+
+      <div class="label">Clue Breakdown (dashed = still hidden on projector)</div>
+      <div class="breakdown" id="q-breakdown"></div>
+
+      <div class="note-box" id="q-hostline"></div>
+      <div class="note-box" style="border-left-color:#ff2e93;" id="q-hint"></div>
+      <div class="note-box fact" id="q-fact"></div>
+
+      <div class="timer-big">
+        <div>
+          <div class="label" style="margin-bottom:2px;">Live Stage Timer</div>
+          <div style="font-size:0.86rem;font-weight:800;color:#ffe28a;" id="q-stakes">+10 PTS</div>
+        </div>
+        <div class="timer-val" id="q-timer">20s</div>
+        <div style="display:flex;gap:6px;">
+          <button class="b-cyan" id="btn-timer" onclick="send('TOGGLE_TIMER')">▶ Start</button>
+          <button onclick="send('RESET_TIMER')">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="b-amber" id="btn-stretch" onclick="send('STRETCH')">🔓 Stretch Next Pic</button>
+        <button onclick="send('PASS')">↷ Pass / Steal (10s)</button>
+        <button onclick="send('HINT')">💡 Toggle Hint</button>
+        <button class="b-pink" onclick="send('REVEAL')">★ Reveal Answer</button>
+      </div>
+      <div class="btn-row">
+        <button class="b-green" onclick="send('CORRECT')">✓ Active Team Correct</button>
+        <button class="b-red" onclick="send('WRONG')">✗ Active Team Wrong</button>
+        <button onclick="send('UNDO')">↶ Undo Score</button>
+        <button onclick="send('PREV')">← Prev Q</button>
+        <button class="b-cyan" onclick="send('NEXT')">Next Q →</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="b-amber" onclick="send('EXAMPLE')">💡 Example</button>
+        <button onclick="send('ROUND_INTRO',{roundId:1})">Intro R1</button>
+        <button onclick="send('ROUND_INTRO',{roundId:2})">Intro R2</button>
+        <button onclick="send('ROUND_INTRO',{roundId:3})">Intro R3</button>
+        <button class="b-green" onclick="send('BEGIN_ROUND')">▶ Launch Round</button>
+        <button onclick="send('TIEBREAKER',{tbIndex:0})">⚡ TB1</button>
+        <button onclick="send('TIEBREAKER',{tbIndex:1})">⚡ TB2</button>
+        <button onclick="send('TIEBREAKER',{tbIndex:2})">⚡ TB3</button>
+        <button onclick="send('MOBILE_LOBBY')" class="b-cyan">📱 Lobby</button>
+      </div>
+      <div class="label" style="margin-top:8px;">🎵 Crowd Soundboard (Plays on Stage Speakers)</div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="b-green" onclick="send('SFX',{name:'applause'})">👏 Applause</button>
+        <button class="b-amber" onclick="send('SFX',{name:'drumroll'})">🥁 Drumroll</button>
+        <button class="b-pink" onclick="send('SFX',{name:'airhorn'})">📯 Airhorn</button>
+        <button class="b-red" onclick="send('SFX',{name:'sadTrombone'})">🎺 Wah-Wah</button>
+        <button onclick="send('SFX',{name:'soundCheck'})">🔊 Test SFX</button>
+      </div>
+    </div>
+
+    <!-- Right: 4 Teams Live Control & Mobile Queue -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div class="label" style="margin-bottom:0;">4 Teams — Buzz, Award, or Adjust (No Elimination)</div>
+        <span style="font-size:0.74rem;font-weight:800;color:#00e5ff;" id="mob-meta">📱 Offline</span>
+      </div>
+      <div class="team-list" id="team-list"></div>
+      <div class="label" style="margin-top:12px;">📱 Mobile Typed Answers (Current Q)</div>
+      <div id="mob-queue" style="display:grid;gap:6px;margin-bottom:10px;font-size:0.8rem;color:#94a3b8;">None yet</div>
+      <div class="label" style="margin-top:10px;">Quick Jump (1–48)</div>
+      <div class="qstrip" id="qstrip"></div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    const QS = window.QUESTIONS;
+    const CFG = window.GAME_CONFIG;
+    let bc = null;
+    try { bc = new BroadcastChannel("energy_connexion_sync_v1"); } catch (_) {}
+
+    function send(action, extra = {}) {
+      const msg = { type: "EC_CMD", action, ...extra };
+      if (window.opener && !window.opener.closed) {
+        try { window.opener.postMessage(msg, "*"); } catch (_) {}
+      }
+      if (bc) {
+        try { bc.postMessage(msg); } catch (_) {}
+      }
+    }
+
+    function render(st) {
+      const conn = document.getElementById("conn-status");
+      conn.textContent = "● Synced Live";
+      conn.classList.remove("off");
+
+      const q = st.specialMode === "example"
+        ? window.EXAMPLE_QUESTION
+        : (st.specialMode === "tiebreaker" ? window.TIEBREAKER_QUESTIONS[st.tbIndex || 0] : (QS[st.qIndex] || QS[0]));
+      const r = q.round ? (CFG.rounds.find(x => x.id === q.round) || CFG.rounds[0]) : { code: q.isExample ? "DEMO" : "TIEBREAKER", name: q.isExample ? "EXAMPLE" : "FINAL", revealStyle: "all" };
+
+      document.getElementById("q-meta").textContent =
+        (q.isExample ? "EXAMPLE · SOLAR PANEL" : q.isTiebreaker ? `${q.tbLabel} · TIEBREAKER` : `Q ${String(q.id).padStart(2,"0")} / ${QS.length}`) +
+        ` · ${r.code}: ${r.name}` + ` · Screen: ${st.screen.toUpperCase()}`;
+      document.getElementById("q-answer").textContent = q.answer;
+      document.getElementById("q-aliases").textContent =
+        q.aliases && q.aliases.length ? `Also accept: ${q.aliases.join(" / ")}` : "";
+
+      document.getElementById("q-breakdown").innerHTML = q.clues.map((cid, i) => {
+        const hid = i >= st.revealedCount && !st.answerRevealed;
+        return `<div class="bd-chip ${hid ? "hidden-pic" : ""}">
+          <img src="assets/clues/${cid}.jpg" />
+          <span>${i+1}. ${q.breakdown[i] || ""}</span>
+        </div>`;
+      }).join("");
+
+      document.getElementById("q-hostline").innerHTML = `<strong>🎤 Say this:</strong> "${q.hostLine}"`;
+      document.getElementById("q-hint").innerHTML = `<strong>💡 Hint:</strong> ${q.hint}`;
+      document.getElementById("q-fact").innerHTML = `<strong>⚡ Fact:</strong> ${q.fact}`;
+
+      const tv = document.getElementById("q-timer");
+      tv.textContent = `${st.timerLeft}s`;
+      tv.classList.toggle("danger", st.timerLeft <= 5 && (st.timerRunning || st.timerLeft === 0));
+      document.getElementById("q-stakes").textContent = st.stakes ? st.stakes.label : "";
+      document.getElementById("btn-timer").textContent = st.timerRunning ? "⏸ Pause" : "▶ Start";
+      document.getElementById("btn-mute").textContent = st.muted ? "🔇 Muted" : "🔊 Mute";
+
+      const sb = document.getElementById("btn-stretch");
+      sb.style.display = r.revealStyle === "stretch" ? "inline-block" : "none";
+      sb.disabled = st.revealedCount >= q.clues.length || st.answerRevealed;
+
+      document.getElementById("team-list").innerHTML = st.teams.map(t => {
+        const buzz = st.buzzedTeamId === t.id;
+        const turn = !st.buzzedTeamId && st.activeTeamId === t.id;
+        const lock = (st.lockedTeams || []).includes(t.id);
+        return `<div class="team-row ${buzz ? "buzzed" : ""} ${lock ? "locked" : ""}" style="--c:${t.color};">
+          <div>
+            <div style="font-weight:900;font-size:0.88rem;">${t.id}. ${t.name} ${buzz ? "🔔" : turn ? "◀ TURN" : ""}</div>
+            <div style="font-size:0.7rem;color:#94a3b8;">${lock ? "Locked out" : "Ready"}</div>
+          </div>
+          <div class="t-score" style="color:${t.color};">${t.score}</div>
+          <div class="t-btns">
+            <button onclick="send('BUZZ',{teamId:${t.id}})">🔔</button>
+            <button class="b-green" onclick="send('CORRECT',{teamId:${t.id}})">✓</button>
+            <button class="b-red" onclick="send('WRONG',{teamId:${t.id}})">✗</button>
+            <button onclick="send('ADJUST',{teamId:${t.id},delta:25})">+25</button>
+            <button onclick="send('ADJUST',{teamId:${t.id},delta:50})">+50</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("mob-meta").textContent =
+        st.mobilePin ? `📱 PIN ${st.mobilePin} · ${st.mobilePlayerCount || 0} Joined` : "📱 Single-PC Mode";
+
+      const mq = document.getElementById("mob-queue");
+      const queue = st.mobileQueue || [];
+      if (!queue.length) {
+        mq.innerHTML = `<span style="color:#64748b;">Waiting for mobile answers (exact matches auto-score!)</span>`;
+      } else {
+        mq.innerHTML = queue.map((item, idx) => {
+          const tm = st.teams.find(x => x.id === item.teamId);
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,0.06);border-left:3px solid ${tm ? tm.color : "#00e5ff"};">
+            <span><strong>${item.avatar} ${item.playerName}</strong> (${tm ? tm.name : "T"+item.teamId}): <em style="color:#ffe28a;">"${item.text}"</em></span>
+            <span style="display:flex;gap:4px;flex-shrink:0;">
+              <button class="b-green" style="padding:4px 8px;font-size:0.72rem;" onclick="send('ACCEPT_MOBILE',{idx:${idx}})">✓</button>
+              <button class="b-red" style="padding:4px 8px;font-size:0.72rem;" onclick="send('REJECT_MOBILE',{idx:${idx}})">✗</button>
+            </span>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("qstrip").innerHTML = QS.map((item, idx) => {
+        const cls = ["qb"];
+        if (idx === st.qIndex) cls.push("cur");
+        else if ((st.completedQs || []).includes(item.id)) cls.push("done");
+        if (item.doubleVoltage) cls.push("mega");
+        return `<button class="${cls.join(" ")}" title="Q${item.id}: ${item.answer}" onclick="send('JUMP',{qIndex:${idx}})">${item.id}${item.doubleVoltage ? "⚡" : ""}</button>`;
+      }).join("");
+    }
+
+    window.addEventListener("message", (e) => { if (e.data && e.data.type === "EC_STATE") render(e.data.state); });
+    if (bc) bc.onmessage = (e) => { if (e.data && e.data.type === "EC_STATE") render(e.data.state); };
+
+    // Initial ping + fallback preview
+    render({
+      screen: "home", qIndex: 0, revealedCount: 2, answerRevealed: false,
+      teams: CFG.defaultTeams.map(t => ({ ...t, score: 0 })),
+      timerLeft: 20, timerRunning: false, completedQs: [], lockedTeams: []
+    });
+    document.getElementById("conn-status").textContent = "● Connecting to Stage…";
+    document.getElementById("conn-status").classList.add("off");
+    send("PING");
+    setInterval(() => send("PING"), 2500);
+  </script>
+</body>
+</html>

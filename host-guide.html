@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Host Quizmaster Playbook &amp; 50-Question Answer Key — ENERGY CONNEXION</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>📋</text></svg>" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a; background: #f1f5f9; padding: 24px; line-height: 1.45;
+    }
+    .page {
+      max-width: 1020px; margin: 0 auto 24px; background: #fff;
+      border-radius: 16px; padding: 30px 34px; box-shadow: 0 8px 30px rgba(15,23,42,0.08);
+    }
+    .no-print {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      max-width: 1020px; margin: 0 auto 14px;
+    }
+    .print-btn {
+      padding: 10px 20px; border-radius: 10px; border: none;
+      background: linear-gradient(90deg, #ff5c00, #ff2e93); color: #fff;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
+    }
+    .back-link { color: #0284c7; font-weight: 700; text-decoration: none; }
+    .hero {
+      border-bottom: 3px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    }
+    .hero h1 { font-size: 1.9rem; letter-spacing: 0.03em; color: #0b132b; }
+    .hero .tag { font-size: 0.85rem; font-weight: 800; color: #ff5c00; letter-spacing: 0.14em; text-transform: uppercase; }
+    .conf {
+      background: #fee2e2; color: #991b1b; border: 1.5px solid #ef4444;
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.1em;
+    }
+    h2 {
+      font-size: 1.15rem; color: #0b132b; margin: 22px 0 10px;
+      padding-left: 10px; border-left: 4px solid #0284c7; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .info-card {
+      border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; background: #f8fafc;
+    }
+    .info-card h3 { font-size: 0.92rem; color: #0284c7; margin-bottom: 4px; }
+    .info-card p, .info-card li { font-size: 0.84rem; color: #334155; }
+    .info-card ul { padding-left: 18px; margin-top: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #0b132b; color: #fff; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr.mega td { background: #fff1f2 !important; }
+    .ans { font-weight: 900; font-size: 0.92rem; color: #047857; }
+    .alias { font-size: 0.74rem; color: #64748b; display: block; margin-top: 2px; }
+    .thumbs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; }
+    .thumbs img { width: 34px; height: 34px; border-radius: 5px; border: 1px solid #cbd5e1; object-fit: cover; }
+    .bd { font-size: 0.74rem; color: #1e293b; font-weight: 600; }
+    .line { font-style: italic; color: #475569; font-size: 0.76rem; margin-top: 2px; }
+    .fact { color: #0f766e; font-size: 0.74rem; margin-top: 3px; }
+    .round-hdr {
+      margin-top: 24px; padding: 10px 14px; border-radius: 10px; color: #fff;
+      font-weight: 900; letter-spacing: 0.06em; font-size: 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .r1 { background: linear-gradient(90deg, #0284c7, #2563eb); }
+    .r2 { background: linear-gradient(90deg, #ea580c, #db2777); }
+    .r3 { background: linear-gradient(90deg, #b45309, #be123c); }
+    .tip-box {
+      margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+      background: #ecfeff; border: 1px solid #06b6d4; font-size: 0.84rem; color: #155e75;
+    }
+    .score-grid td, .score-grid th { text-align: center; height: 28px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .page { box-shadow: none; padding: 0; margin: 0 0 12px; border-radius: 0; }
+      .round-block { page-break-before: always; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <a class="back-link" href="index.html">← Back to Live Game Stage</a>
+    <div style="display:flex;gap:10px;">
+      <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="hero">
+      <div>
+        <div class="tag">Energy Conservation Week · Picture-Connection Game Show</div>
+        <h1>⚡ ENERGY CONNEXION — Host Playbook</h1>
+      </div>
+      <div class="conf">HOST EYES ONLY · 48 MAIN + EXAMPLE + 3 TIEBREAKERS</div>
+    </div>
+
+    <div class="cards-3">
+      <div class="info-card">
+        <h3>🎬 Show Overview</h3>
+        <ul>
+          <li><strong>3 Rounds × 16 Qs (48) + Demo + 3 Tiebreakers</strong></li>
+          <li>Ideal duration: <strong>45–60 minutes</strong></li>
+          <li>Team size: <strong>2–3 players per team</strong></li>
+          <li>100% offline — open <code>index.html</code> in Chrome/Edge</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>🖥️ Best 2-Screen Setup</h3>
+        <ul>
+          <li>Connect laptop to projector in <strong>Extend</strong> mode (<code>Win + P</code>).</li>
+          <li>Drag <code>index.html</code> to the projector &amp; press <strong>F11</strong>.</li>
+          <li>Click <strong>🎛️ Host Console</strong> — keep that popup on your laptop!</li>
+          <li>Click <strong>Hide Dock (D)</strong> for a spotless TV broadcast screen.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>⚡ Essential Hotkeys</h3>
+        <ul>
+          <li><code>Space</code> Start/Pause timer · <code>N</code> Stretch pic</li>
+          <li><code>1–4</code> Buzz Team · <code>C</code> Correct · <code>X</code> Wrong</li>
+          <li><code>P</code> Pass (10s) · <code>I</code> Hint · <code>R</code> Reveal</li>
+          <li><code>←/→</code> Prev/Next · <code>L</code> Board · <code>G</code> Jump 1–50</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Minute-by-Minute Run of Show (50 Mins)</h2>
+    <table>
+      <thead><tr><th style="width:110px;">Time</th><th style="width:200px;">Segment</th><th>What to Do on Stage</th></tr></thead>
+      <tbody>
+        <tr><td><strong>00–04 min</strong></td><td>Welcome &amp; Setup</td><td>Show the neon title screen while colleagues take seats. Introduce the 4 teams (edit names live if needed) and kick off the Energy Conservation Week picture-connection challenge (all 4 teams play all 3 rounds — no elimination!).</td></tr>
+        <tr><td><strong>04–05 min</strong></td><td>Example Demo</td><td>Click <strong>💡 Example Question</strong> to walk all 4 teams through <strong>SOLAR PANEL</strong> (Sun + Panel) with 0 points so everyone sees how it works!</td></tr>
+        <tr><td><strong>05–18 min</strong></td><td><strong>Round 1: Spark Link</strong> (Q1–16)</td><td>All 4 teams race together! 2 pics, 20s clock: <strong>1st = +100 · 2nd = +50 · 3rd = +25 · 4th = +10</strong>. Zero negative points! Read the 1-line energy fact after reveals.</td></tr>
+        <tr><td><strong>18–20 min</strong></td><td>Standings Break #1</td><td>Show auto-generated Leaderboard. All 4 teams advance (no elimination)!</td></tr>
+        <tr><td><strong>20–36 min</strong></td><td><strong>Round 2: Power Stretch</strong> (Q17–32)</td><td>16 questions, 3 pics unlock 1-by-1 (press <code>N</code>) over a 30s clock! Faster correct teams get <strong>+100 → +50 → +25 → +10</strong> (zero negative pts).</td></tr>
+        <tr><td><strong>36–38 min</strong></td><td>Standings Break #2</td><td>Show Leaderboard before the finale. Explain Round 3 (14 two-pic speed puzzles + 2 three-pic finale twists)!</td></tr>
+        <tr><td><strong>38–49 min</strong></td><td><strong>Round 3: High Voltage</strong> (Q33–48)</td><td>16 open-race questions (Q33–Q46 have 2 pics; Q47 &amp; Q48 have 3 pics)! 25s clock: <strong>1st = +100 · 2nd = +50 · 3rd = +25 · 4th = +10</strong> (zero negative points!).</td></tr>
+        <tr><td><strong>49–52 min</strong></td><td>Grand Finale &amp; Tiebreakers</td><td>If top teams tie after Q48, click <strong>⚡ Play Tiebreaker</strong> (<em>TB1: Cycle to Work</em>, <em>TB2: Thermostat</em>, <em>TB3: Solar Battery</em>). Close with confetti &amp; Energy Pledge!</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip-box">
+      <strong>💡 Pro Tip on Judging:</strong> Accept phonetic or close variations listed under <em>"Also accept"</em> (e.g., <em>EV</em> for <em>Electric Car</em>, <em>Hydropower</em> for <em>Hydro Power</em>). If you have a tight 30-minute slot, use the <strong>Jump Grid (G)</strong> to play 12 questions in R1, 12 in R2, and 10 in R3!
+    </div>
+
+    <h2>Backup Manual Score Sheet (In Case of Tie / Paper Verification)</h2>
+    <table class="score-grid">
+      <thead>
+        <tr>
+          <th style="width:180px;">Team Name</th>
+          <th>R1 (Q1–16)</th>
+          <th>R2 (Q17–32)</th>
+          <th>R3 (Q33–48)</th>
+          <th>Bonus / Adj</th>
+          <th>FINAL TOTAL</th>
+          <th>Rank</th>
+        </tr>
+      </thead>
+      <tbody id="backup-score-body"></tbody>
+    </table>
+  </div>
+
+  <div id="rounds-container"></div>
+
+  <script src="questions.js"></script>
+  <script>
+    const CFG = window.GAME_CONFIG;
+    const QS = window.QUESTIONS;
+
+    document.getElementById("backup-score-body").innerHTML = CFG.defaultTeams.map(t => `
+      <tr>
+        <td style="text-align:left;font-weight:800;">${t.id}. ${t.name}</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+    `).join("");
+
+    const container = document.getElementById("rounds-container");
+    const sections = [
+      { code: "DEMO", name: "EXAMPLE QUESTION", subtitle: "Shown Before Starting (0 pts)", timerSeconds: 20, cls: "r1", items: [window.EXAMPLE_QUESTION] },
+      ...CFG.rounds.map(r => ({ ...r, cls: "r" + r.id, items: QS.filter(q => q.round === r.id) })),
+      { code: "TIEBREAKERS", name: "SUDDEN DEATH BANK", subtitle: "Removed R2 Questions + Extra Backup", timerSeconds: 25, cls: "r3", items: window.TIEBREAKER_QUESTIONS }
+    ];
+    sections.forEach((sec) => {
+      const qs = sec.items;
+      const wrap = document.createElement("div");
+      wrap.className = "page round-block";
+      wrap.innerHTML = `
+        <div class="round-hdr ${sec.cls}">
+          <span>${sec.code}: ${sec.name} — ${sec.subtitle}</span>
+          <span>${qs.length} Question${qs.length === 1 ? "" : "s"} · ${sec.timerSeconds}s</span>
+        </div>
+        <p style="font-size:0.84rem;color:#334155;margin:8px 0 4px;">
+          <strong>Scoring:</strong> 1st correct = +100 · 2nd = +50 · 3rd = +25 · 4th = +10 · Wrong = 0 pts (Zero Negative Points!)
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42px;">#</th>
+              <th style="width:52px;">Mode</th>
+              <th style="width:175px;">Secret Answer</th>
+              <th style="width:225px;">Pictures &amp; Connection</th>
+              <th>Host Line, Hint &amp; Energy Fact</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${qs.map(q => `
+              <tr class="${q.doubleVoltage ? "mega" : ""}">
+                <td><strong>${q.isExample ? "EX" : q.tbLabel || q.id}</strong></td>
+                <td>${q.isExample ? "DEMO" : q.isTiebreaker ? "TB" : "ALL"}</td>
+                <td>
+                  <span class="ans">${q.answer}</span>
+                  ${q.aliases?.length ? `<span class="alias">Also: ${q.aliases.join(", ")}</span>` : ""}
+                </td>
+                <td>
+                  <div class="thumbs">
+                    ${q.clues.map(c => `<img src="assets/clues/${c}.jpg" alt="${c}" />`).join("")}
+                  </div>
+                  <div class="bd">${q.breakdown.join(" + ")}</div>
+                </td>
+                <td>
+                  <div class="line">🎤 "${q.hostLine}"</div>
+                  <div style="font-size:0.75rem;margin-top:2px;"><strong>Hint:</strong> ${q.hint}</div>
+                  <div class="fact"><strong>⚡ Fact:</strong> ${q.fact}</div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      container.appendChild(wrap);
+    });
+  </script>
+</body>
+</html>
